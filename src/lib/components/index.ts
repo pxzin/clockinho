@@ -8,6 +8,10 @@ export { default as Header } from './Header.svelte';
 export { default as DateSelector } from './DateSelector.svelte';
 export { default as DayEntries } from './DayEntries.svelte';
 export { default as EntryForm } from './EntryForm.svelte';
+export { default as PreferencesPage } from './PreferencesPage.svelte';
+export { default as ThemeSelector } from './ThemeSelector.svelte';
+export { default as AutoClockConfig } from './AutoClockConfig.svelte';
+export { default as WeekdaySelector } from './WeekdaySelector.svelte';
 
 // State components
 export { default as EmptyState } from './EmptyState.svelte';

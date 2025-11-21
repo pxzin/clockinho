@@ -59,6 +59,40 @@ interface DailyRecord {
 - Calculate `totalMinutes` = sum of `(endTime - startTime)` for complete/incomplete entries
 - Active entries use `now - startTime` for display (not stored)
 
+### UserPreferences
+
+User configuration for theme and auto clock-in/out behavior.
+
+```typescript
+interface UserPreferences {
+  theme: 'light' | 'dark' | 'system'     // UI theme preference
+  autoClockIn: {
+    enabled: boolean
+    time: string | null                   // HH:MM format (local time), e.g., "09:00"
+    weekdays: number[]                    // 0=Sunday, 1=Monday, ..., 6=Saturday
+  }
+  autoClockOut: {
+    enabled: boolean
+    time: string | null                   // HH:MM format (local time), e.g., "18:00"
+  }
+}
+```
+
+**Default Values**:
+```typescript
+const defaultPreferences: UserPreferences = {
+  theme: 'dark',
+  autoClockIn: { enabled: false, time: null, weekdays: [1, 2, 3, 4, 5] },
+  autoClockOut: { enabled: false, time: null }
+}
+```
+
+**Validation Rules**:
+- `time` must be in HH:MM format (24-hour)
+- `weekdays` must contain values 0-6 only
+- Auto clock-in only triggers if not already clocked in
+- Auto clock-out only triggers if currently clocked in
+
 ### StorageSchema
 
 Root structure stored in `chrome.storage.local`.
@@ -66,6 +100,7 @@ Root structure stored in `chrome.storage.local`.
 ```typescript
 interface StorageSchema {
   entries: TimeEntry[]          // All time entries
+  preferences: UserPreferences  // User preferences
   version: number               // Schema version for migrations
   exportedAt?: string           // Last JSON export timestamp
 }

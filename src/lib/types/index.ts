@@ -39,6 +39,8 @@ export interface DailyRecord {
 export interface StorageSchema {
   /** All time entries */
   entries: TimeEntry[];
+  /** User preferences */
+  preferences?: UserPreferences;
   /** Schema version for migrations */
   version: number;
   /** Last JSON export timestamp */
@@ -113,3 +115,34 @@ export class IncompatibleVersionError extends StorageError {
     this.name = 'IncompatibleVersionError';
   }
 }
+
+/**
+ * User configuration for theme and auto clock-in/out behavior.
+ */
+export interface UserPreferences {
+  /** UI theme preference */
+  theme: 'light' | 'dark' | 'system';
+  /** Auto clock-in configuration */
+  autoClockIn: {
+    enabled: boolean;
+    /** HH:MM format (local time), e.g., "09:00" */
+    time: string | null;
+    /** 0=Sunday, 1=Monday, ..., 6=Saturday */
+    weekdays: number[];
+  };
+  /** Auto clock-out configuration */
+  autoClockOut: {
+    enabled: boolean;
+    /** HH:MM format (local time), e.g., "18:00" */
+    time: string | null;
+  };
+}
+
+/**
+ * Default user preferences.
+ */
+export const defaultPreferences: UserPreferences = {
+  theme: 'dark',
+  autoClockIn: { enabled: false, time: null, weekdays: [1, 2, 3, 4, 5] },
+  autoClockOut: { enabled: false, time: null }
+};

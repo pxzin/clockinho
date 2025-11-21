@@ -157,6 +157,26 @@ Final refinements and export functionality.
 
 ---
 
+## Phase 9: User Story 6 - User Preferences (P2)
+
+**Goal**: Users can configure theme and auto clock-in/out schedules.
+
+**Independent Test**: Configure preferences → Verify theme changes → Verify auto clock-in triggers on schedule.
+
+- [x] T067 [US6] Add UserPreferences interface to `src/lib/types/index.ts`
+- [x] T068 [US6] Create preferences store in `src/lib/stores/preferences.svelte.ts`
+- [ ] T069 [US6] Update storage service to handle preferences in `src/lib/services/storage.ts`
+- [x] T070 [US6] Create PreferencesPage component in `src/lib/components/PreferencesPage.svelte`
+- [x] T071 [US6] [P] Create ThemeSelector component in `src/lib/components/ThemeSelector.svelte`
+- [x] T072 [US6] [P] Create AutoClockConfig component in `src/lib/components/AutoClockConfig.svelte`
+- [x] T073 [US6] [P] Create WeekdaySelector component in `src/lib/components/WeekdaySelector.svelte`
+- [x] T074 [US6] Implement theme switching (light/dark/system) with CSS variables
+- [x] T075 [US6] Add settings button to Header component
+- [ ] T076 [US6] Update background.js with auto clock-in/out alarm logic
+- [ ] T077 [US6] Write unit tests for preferences store in `tests/unit/stores/preferences.test.ts`
+
+---
+
 ## Parallel Execution Opportunities
 
 **Phase 2** (Foundation):

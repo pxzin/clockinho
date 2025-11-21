@@ -10,10 +10,12 @@
     Icon,
     LoadingState,
     ErrorState,
-    EntryForm
+    EntryForm,
+    PreferencesPage
   } from '$lib/components';
   import { entriesStore } from '$lib/stores/entries.svelte';
   import { uiStore } from '$lib/stores/ui.svelte';
+  import { preferencesStore } from '$lib/stores/preferences.svelte';
   import { createDailyRecord } from '$lib/services/timeCalculations';
   import { storageService } from '$lib/services/storage';
   import { OverlapError } from '$lib/types';
@@ -22,10 +24,28 @@
   let showAddForm = $state(false);
   let editingEntryId = $state<string | null>(null);
   let formError = $state('');
+  let showPreferences = $state(false);
 
   $effect(() => {
-    untrack(() => entriesStore.load());
+    untrack(() => {
+      entriesStore.load();
+      preferencesStore.load();
+    });
   });
+
+  $effect(() => {
+    applyTheme(preferencesStore.preferences.theme);
+  });
+
+  function applyTheme(theme: 'light' | 'dark' | 'system') {
+    const root = document.documentElement;
+    if (theme === 'system') {
+      const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      root.classList.toggle('dark', isDark);
+    } else {
+      root.classList.toggle('dark', theme === 'dark');
+    }
+  }
 
   function handleDateChange(date: string) {
     uiStore.selectedDate = date;
@@ -113,13 +133,19 @@
 </script>
 
 <main class="font-mono bg-gray1 text-gray12 p-4 min-h-full">
-  <Header subtitle="Track your work hours">
+  <Header subtitle="Track your work hours" onSettingsClick={() => showPreferences = true}>
     {#snippet actions()}
       <Button variant="ghost" size="sm" onclick={handleExport}>
-        <Icon name="i-mdi-download" class="mr-1" /> Export
+        <Icon name="download" /> Export
       </Button>
     {/snippet}
   </Header>
+
+  {#if showPreferences}
+    <div class="mt-4">
+      <PreferencesPage onClose={() => showPreferences = false} />
+    </div>
+  {/if}
 
   {#if entriesStore.loading}
     <LoadingState message="Loading entries..." />

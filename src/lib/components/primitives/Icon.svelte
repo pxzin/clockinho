@@ -1,10 +1,15 @@
 <script lang="ts">
   interface Props {
     name: string;
+    size?: number;
     class?: string;
   }
 
-  let { name, class: className = '' }: Props = $props();
+  let { name, size = 16, class: className = '' }: Props = $props();
 </script>
 
-<span class="{name} {className}" aria-hidden="true"></span>
+<span
+  class="i-carbon-{name} {className}"
+  style="width: {size}px; height: {size}px;"
+  aria-hidden="true"
+></span>

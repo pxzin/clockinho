@@ -79,7 +79,24 @@ As a user, I want to manually edit my time entries so I can correct mistakes or 
 
 ---
 
-### User Story 5 - Auto-Fill External Timesheets (Priority: P3)
+### User Story 5 - User Preferences (Priority: P2)
+
+As a user, I want to configure preferences like theme and auto clock-in/out schedules so the app works according to my routine.
+
+**Why this priority**: Personalization improves daily usability and reduces manual actions.
+
+**Independent Test**: Can be tested by configuring preferences and verifying they persist and trigger correctly.
+
+**Acceptance Scenarios**:
+
+1. **Given** I open preferences, **When** I select a theme (light/dark), **Then** the UI updates immediately and persists across sessions
+2. **Given** I configure auto clock-in time and weekdays, **When** that time arrives on an enabled day, **Then** the system automatically clocks me in
+3. **Given** I configure auto clock-out time, **When** that time arrives while clocked in, **Then** the system automatically clocks me out
+4. **Given** I have weekday preferences set, **When** today is not an enabled day, **Then** auto clock-in does not trigger
+
+---
+
+### User Story 6 - Auto-Fill External Timesheets (Priority: P3)
 
 As a user, I want the Chrome extension to automatically fill my recorded hours into my client's timesheet system so I don't have to manually re-enter data.
 
@@ -125,11 +142,18 @@ As a user, I want the Chrome extension to automatically fill my recorded hours i
 - **FR-016**: System MUST visually indicate when user is currently clocked in
 - **FR-017**: System MUST auto-close open entries after 9 hours and mark them as "incomplete" for review
 - **FR-018**: System MUST allow users to export all time entries as JSON for backup/transfer
+- **FR-019**: System MUST allow users to select theme (light/dark) with immediate UI update
+- **FR-020**: System MUST allow users to configure auto clock-in time and enabled weekdays
+- **FR-021**: System MUST allow users to configure auto clock-out time
+- **FR-022**: System MUST trigger auto clock-in at configured time on enabled weekdays
+- **FR-023**: System MUST trigger auto clock-out at configured time when user is clocked in
+- **FR-024**: System MUST persist user preferences across sessions
 
 ### Key Entities
 
 - **TimeEntry**: Represents a single work period with start time, end time (optional if currently active), calculated duration, associated date, and status flag (complete/incomplete for auto-closed entries)
 - **DailyRecord**: Aggregation of all time entries for a single date, including total hours worked
+- **UserPreferences**: User configuration including theme (light/dark), auto clock-in time, auto clock-out time, and enabled weekdays for auto clock-in
 - **ExternalPlatformMapping**: Configuration for how to map time data to fields on supported external timesheet platforms. Initial platform: Beefor (app.beefor.io) - requires reverse-engineering their form submission process
 
 ## Success Criteria *(mandatory)*

@@ -22,6 +22,7 @@ npm test && npm run lint
 TypeScript 5.x, Svelte 5 with runes: Follow standard conventions
 
 ## Recent Changes
+- 001-clock-in-tracker: Added [if applicable, e.g., PostgreSQL, CoreData, files or N/A]
 
 - 001-clock-in-tracker: Added TypeScript 5.x, Svelte 5 with runes + SvelteKit (static adapter), UnoCSS, Radix colors (semantic tokens 1-12), date-fns-tz
 

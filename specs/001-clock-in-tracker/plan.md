@@ -1,36 +1,37 @@
-# Implementation Plan: Clock-In Tracker
+# Implementation Plan: [FEATURE]
 
-**Branch**: `001-clock-in-tracker` | **Date**: 2025-11-21 | **Spec**: [spec.md](./spec.md)
-**Input**: Feature specification from `/specs/001-clock-in-tracker/spec.md`
+**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
+**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+
+**Note**: This template is filled in by the `/speckit.plan` command. See `.specify/templates/commands/plan.md` for the execution workflow.
 
 ## Summary
 
-Build a time-tracking Chrome extension with embedded SvelteKit app that allows users to clock in/out, view daily records, edit entries, export data as JSON, and auto-fill external timesheets (Beefor). The app runs entirely within the extension context using shared chrome.storage.
+[Extract from feature spec: primary requirement + technical approach from research]
 
 ## Technical Context
 
-**Language/Version**: TypeScript 5.x, Svelte 5 with runes
-**Primary Dependencies**: SvelteKit (static adapter), UnoCSS, Radix colors (semantic tokens 1-12), date-fns-tz
-**Storage**: chrome.storage.local (extension context)
-**Testing**: Vitest for unit tests, Playwright for extension E2E
-**Target Platform**: Chrome Extension (Manifest V3) with embedded web UI
-**Project Type**: Chrome extension with SvelteKit static build
-**Performance Goals**: Clock-in action < 2 seconds, UI responsive on 320px+ screens
-**Constraints**: Offline-capable (local storage only), extension popup size limits
-**Scale/Scope**: Single user, ~1 year of time entries (~365 days × ~3 entries = ~1000 records max)
+<!--
+  ACTION REQUIRED: Replace the content in this section with the technical details
+  for the project. The structure here is presented in advisory capacity to guide
+  the iteration process.
+-->
+
+**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
+**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
+**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
+**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
+**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
+**Project Type**: [single/web/mobile - determines source structure]  
+**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
+**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
+**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-| Principle | Requirement | Compliance |
-|-----------|-------------|------------|
-| I. Code Quality | Consistent formatting, single responsibility, self-documenting | ✅ ESLint + Prettier enforced, component-based architecture |
-| II. Testing Standards | 80% coverage on critical paths, deterministic tests | ✅ Vitest + Playwright, given/when/then naming |
-| III. UX Consistency | Design system, loading/error/empty states, WCAG 2.1 AA | ✅ Radix semantic tokens, explicit state handling |
-| IV. Performance | < 3s load, < 100ms interactions, no memory leaks | ✅ Static build, minimal runtime, local storage |
-
-**Quality Gates**: ESLint, Prettier, Vitest coverage (80%), TypeScript strict mode
+[Gates determined based on constitution file]
 
 ## Project Structure
 
@@ -47,42 +48,57 @@ specs/[###-feature]/
 ```
 
 ### Source Code (repository root)
+<!--
+  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
+  for this feature. Delete unused options and expand the chosen structure with
+  real paths (e.g., apps/admin, packages/something). The delivered plan must
+  not include Option labels.
+-->
 
 ```text
+# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
 src/
-├── lib/
-│   ├── components/           # Reusable UI components
-│   │   ├── primitives/       # Button, Card, Input, etc.
-│   │   ├── Clock.svelte      # Live clock display
-│   │   ├── DateSelector.svelte
-│   │   ├── DayEntries.svelte
-│   │   ├── EntryForm.svelte  # Create/edit time entry
-│   │   └── Header.svelte
-│   ├── stores/               # Svelte stores (runes)
-│   │   ├── entries.svelte.ts # TimeEntry state
-│   │   └── ui.svelte.ts      # UI state (selected date, etc.)
-│   ├── services/             # Business logic
-│   │   ├── storage.ts        # chrome.storage wrapper
-│   │   ├── timeCalculations.ts
-│   │   └── beefor/           # Beefor integration (P3)
-│   ├── types/                # TypeScript interfaces
-│   └── utils/                # Helpers (formatDate, etc.)
-├── routes/                   # SvelteKit pages
-│   └── +page.svelte          # Main app view
-├── app.css                   # Global styles + UnoCSS
-└── app.html
-
-static/
-├── manifest.json             # Chrome extension manifest v3
-└── icons/
+├── models/
+├── services/
+├── cli/
+└── lib/
 
 tests/
-├── unit/                     # Vitest unit tests
-└── e2e/                      # Playwright extension tests
+├── contract/
+├── integration/
+└── unit/
+
+# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
+backend/
+├── src/
+│   ├── models/
+│   ├── services/
+│   └── api/
+└── tests/
+
+frontend/
+├── src/
+│   ├── components/
+│   ├── pages/
+│   └── services/
+└── tests/
+
+# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
+api/
+└── [same as backend above]
+
+ios/ or android/
+└── [platform-specific structure: feature modules, UI flows, platform tests]
 ```
 
-**Structure Decision**: Single SvelteKit project with static adapter, built output served as Chrome extension popup. Component-first architecture with clear separation: primitives → composed components → pages.
+**Structure Decision**: [Document the selected structure and reference the real
+directories captured above]
 
 ## Complexity Tracking
 
-> No constitution violations. Simple architecture with no unnecessary abstractions.
+> **Fill ONLY if Constitution Check has violations that must be justified**
+
+| Violation | Why Needed | Simpler Alternative Rejected Because |
+|-----------|------------|-------------------------------------|
+| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
+| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
