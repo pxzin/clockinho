@@ -44,6 +44,8 @@ As a user, I want to view my time entries for any given day so I can review my w
 1. **Given** I have recorded time entries, **When** I view a specific date, **Then** I see all clock-in/out pairs for that day with individual durations
 2. **Given** I have multiple entries for a day, **When** I view that day, **Then** I see a total hours worked summary
 3. **Given** I navigate between dates, **When** I select a different day, **Then** the view updates to show that day's entries
+4. **Given** I want to view past months, **When** I navigate to a month calendar view, **Then** I see a calendar grid with days that have clock data visually distinct from empty days
+5. **Given** I am viewing the month calendar, **When** I click on a day with data, **Then** I navigate to that day's detailed view
 
 ---
 

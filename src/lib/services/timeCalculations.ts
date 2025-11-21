@@ -90,3 +90,29 @@ export function hasOverlap(
 
   return s1 < e2 && e1 > s2;
 }
+
+/**
+ * Get all days in a month that have entries
+ */
+export function getDaysWithData(entries: TimeEntry[], year: number, month: number): Set<number> {
+  const days = new Set<number>();
+
+  entries.forEach(entry => {
+    const date = new Date(entry.startTime);
+    if (date.getFullYear() === year && date.getMonth() === month) {
+      days.add(date.getDate());
+    }
+  });
+
+  return days;
+}
+
+/**
+ * Filter entries for a specific month
+ */
+export function getEntriesForMonth(entries: TimeEntry[], year: number, month: number): TimeEntry[] {
+  return entries.filter(entry => {
+    const date = new Date(entry.startTime);
+    return date.getFullYear() === year && date.getMonth() === month;
+  });
+}

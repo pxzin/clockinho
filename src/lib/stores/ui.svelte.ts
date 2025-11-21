@@ -4,6 +4,9 @@ import { getTodayISO } from '$lib/utils/formatDate';
 let selectedDate = $state(getTodayISO());
 let showEntryForm = $state(false);
 let editingEntryId = $state<string | null>(null);
+let viewMode = $state<'day' | 'month'>('day');
+let selectedYear = $state(new Date().getFullYear());
+let selectedMonth = $state(new Date().getMonth());
 
 /**
  * UI state store with Svelte 5 runes
@@ -64,5 +67,42 @@ export const uiStore = {
   closeForm() {
     showEntryForm = false;
     editingEntryId = null;
+  },
+
+  /** Get current view mode */
+  get viewMode() {
+    return viewMode;
+  },
+
+  /** Set view mode */
+  set viewMode(mode: 'day' | 'month') {
+    viewMode = mode;
+  },
+
+  /** Get selected year for month view */
+  get selectedYear() {
+    return selectedYear;
+  },
+
+  /** Get selected month for month view (0-indexed) */
+  get selectedMonth() {
+    return selectedMonth;
+  },
+
+  /** Set month and year */
+  setMonth(year: number, month: number) {
+    selectedYear = year;
+    selectedMonth = month;
+  },
+
+  /** Toggle between day and month view */
+  toggleViewMode() {
+    viewMode = viewMode === 'day' ? 'month' : 'day';
+  },
+
+  /** Navigate from calendar day to day view */
+  selectDayFromCalendar(date: string) {
+    selectedDate = date;
+    viewMode = 'day';
   }
 };

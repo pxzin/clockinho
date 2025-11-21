@@ -93,6 +93,19 @@ Blocking prerequisites for all user stories.
 - [x] T037 [US2] Add empty state when no entries for selected date
 - [x] T038 [US2] Write unit tests for date filtering in `tests/unit/services/storage.test.ts`
 
+### Phase 4b: Month Calendar Navigation
+
+**Goal**: Users can navigate months and see calendar with days that have data highlighted.
+
+- [x] T078 [US2] Create MonthCalendar component in `src/lib/components/MonthCalendar.svelte`
+- [x] T079 [US2] Create MonthSelector component for navigating between months `src/lib/components/MonthSelector.svelte`
+- [x] T080 [US2] Implement getEntriesForMonth in storage service to get all entries for a month
+- [x] T081 [US2] Create getDaysWithData utility to identify which days have entries
+- [x] T082 [US2] Add month view toggle to UI store `src/lib/stores/ui.svelte.ts`
+- [x] T083 [US2] Style calendar days with data distinct from empty days
+- [x] T084 [US2] Add click handler to navigate from calendar day to day view
+- [x] T085 [US2] Integrate MonthCalendar into main page with view toggle
+
 ---
 
 ## Phase 5: User Story 3 - Chrome Extension (P2)
@@ -172,8 +185,8 @@ Final refinements and export functionality.
 - [x] T073 [US6] [P] Create WeekdaySelector component in `src/lib/components/WeekdaySelector.svelte`
 - [x] T074 [US6] Implement theme switching (light/dark/system) with CSS variables
 - [x] T075 [US6] Add settings button to Header component
-- [ ] T076 [US6] Update background.js with auto clock-in/out alarm logic
-- [ ] T077 [US6] Write unit tests for preferences store in `tests/unit/stores/preferences.test.ts`
+- [x] T076 [US6] Update background.js with auto clock-in/out alarm logic
+- [x] T077 [US6] Write unit tests for preferences store in `tests/unit/stores/preferences.test.ts`
 
 ---
 

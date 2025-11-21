@@ -219,6 +219,38 @@ export const storageService = {
   },
 
   /**
+   * Merge import data with existing (adds new entries, replaces duplicates by ID)
+   */
+  async mergeImport(importData: ExportData): Promise<{ added: number; replaced: number }> {
+    if (importData.version !== CURRENT_VERSION) {
+      throw new IncompatibleVersionError(
+        `Incompatible version: expected ${CURRENT_VERSION}, got ${importData.version}`,
+        CURRENT_VERSION,
+        importData.version
+      );
+    }
+
+    const data = await getData();
+    const existingMap = new Map(data.entries.map(e => [e.id, e]));
+    let added = 0;
+    let replaced = 0;
+
+    for (const entry of importData.entries) {
+      if (existingMap.has(entry.id)) {
+        existingMap.set(entry.id, entry);
+        replaced++;
+      } else {
+        existingMap.set(entry.id, entry);
+        added++;
+      }
+    }
+
+    data.entries = Array.from(existingMap.values());
+    await setData(data);
+    return { added, replaced };
+  },
+
+  /**
    * Clear all data
    */
   async clearAll(): Promise<void> {

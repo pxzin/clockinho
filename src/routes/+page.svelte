@@ -7,16 +7,17 @@
     DayEntries,
     Card,
     Button,
-    Icon,
     LoadingState,
     ErrorState,
     EntryForm,
-    PreferencesPage
+    PreferencesPage,
+    MonthCalendar,
+    MonthSelector
   } from '$lib/components';
   import { entriesStore } from '$lib/stores/entries.svelte';
   import { uiStore } from '$lib/stores/ui.svelte';
   import { preferencesStore } from '$lib/stores/preferences.svelte';
-  import { createDailyRecord } from '$lib/services/timeCalculations';
+  import { createDailyRecord, getDaysWithData, getEntriesForMonth, calculateTotalMinutes } from '$lib/services/timeCalculations';
   import { storageService } from '$lib/services/storage';
   import { OverlapError } from '$lib/types';
   import { untrack } from 'svelte';
@@ -116,6 +117,22 @@
     editingEntryId ? entriesStore.entries.find(e => e.id === editingEntryId) : null
   );
 
+  const daysWithData = $derived(
+    getDaysWithData(entriesStore.entries, uiStore.selectedYear, uiStore.selectedMonth)
+  );
+
+  const monthTotalMinutes = $derived(
+    calculateTotalMinutes(getEntriesForMonth(entriesStore.entries, uiStore.selectedYear, uiStore.selectedMonth))
+  );
+
+  function handleMonthChange(year: number, month: number) {
+    uiStore.setMonth(year, month);
+  }
+
+  function handleDayClick(date: string) {
+    uiStore.selectDayFromCalendar(date);
+  }
+
   async function handleExport() {
     try {
       const data = await storageService.exportAll();
@@ -130,13 +147,47 @@
       console.error('Export failed:', e);
     }
   }
+
+  let fileInput: HTMLInputElement;
+
+  function handleImportClick() {
+    fileInput?.click();
+  }
+
+  async function handleImport(e: Event) {
+    const target = e.target as HTMLInputElement;
+    const file = target.files?.[0];
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      const result = await storageService.mergeImport(data);
+      await entriesStore.load();
+      alert(`Import complete: ${result.added} added, ${result.replaced} replaced`);
+    } catch (err) {
+      alert(`Import failed: ${err instanceof Error ? err.message : 'Unknown error'}`);
+    }
+    target.value = '';
+  }
 </script>
 
 <main class="font-mono bg-gray1 text-gray12 p-4 min-h-full">
+  <input
+    type="file"
+    accept=".json"
+    class="hidden"
+    bind:this={fileInput}
+    onchange={handleImport}
+  />
+
   <Header subtitle="Track your work hours" onSettingsClick={() => showPreferences = true}>
     {#snippet actions()}
+      <Button variant="ghost" size="sm" onclick={handleImportClick}>
+        Import
+      </Button>
       <Button variant="ghost" size="sm" onclick={handleExport}>
-        <Icon name="download" /> Export
+        Export
       </Button>
     {/snippet}
   </Header>
@@ -163,34 +214,68 @@
       </div>
     </Card>
 
-    <div class="mt-4">
-      <DateSelector value={uiStore.selectedDate} onchange={handleDateChange} />
+    <div class="mt-4 flex items-center gap-2">
+      <Button
+        variant={uiStore.viewMode === 'day' ? 'solid' : 'outline'}
+        onclick={() => uiStore.viewMode = 'day'}
+      >
+        Day
+      </Button>
+      <Button
+        variant={uiStore.viewMode === 'month' ? 'solid' : 'outline'}
+        onclick={() => uiStore.viewMode = 'month'}
+      >
+        Month
+      </Button>
     </div>
 
-    <DayEntries
-      entries={dailyRecord.entries}
-      totalMinutes={dailyRecord.totalMinutes}
-      onEdit={handleEdit}
-      onDelete={handleDelete}
-    />
-
-    {#if showAddForm || editingEntryId}
+    {#if uiStore.viewMode === 'month'}
       <div class="mt-4">
-        {#if formError}
-          <p class="text-red9 text-sm mb-2">{formError}</p>
-        {/if}
-        <EntryForm
-          entry={editingEntry}
-          onSave={handleSaveEntry}
-          onCancel={handleCancelForm}
+        <MonthSelector
+          year={uiStore.selectedYear}
+          month={uiStore.selectedMonth}
+          onMonthChange={handleMonthChange}
+        />
+      </div>
+      <div class="mt-2">
+        <MonthCalendar
+          year={uiStore.selectedYear}
+          month={uiStore.selectedMonth}
+          daysWithData={daysWithData}
+          totalMinutes={monthTotalMinutes}
+          onDayClick={handleDayClick}
         />
       </div>
     {:else}
       <div class="mt-4">
-        <Button variant="ghost" onclick={() => showAddForm = true} class="w-full">
-          + Add Entry
-        </Button>
+        <DateSelector value={uiStore.selectedDate} onchange={handleDateChange} />
       </div>
+
+      <DayEntries
+        entries={dailyRecord.entries}
+        totalMinutes={dailyRecord.totalMinutes}
+        onEdit={handleEdit}
+        onDelete={handleDelete}
+      />
+
+      {#if showAddForm || editingEntryId}
+        <div class="mt-4">
+          {#if formError}
+            <p class="text-red9 text-sm mb-2">{formError}</p>
+          {/if}
+          <EntryForm
+            entry={editingEntry}
+            onSave={handleSaveEntry}
+            onCancel={handleCancelForm}
+          />
+        </div>
+      {:else}
+        <div class="mt-4">
+          <Button variant="ghost" onclick={() => showAddForm = true} class="w-full">
+            + Add Entry
+          </Button>
+        </div>
+      {/if}
     {/if}
   {/if}
 </main>
