@@ -275,5 +275,36 @@ export const storageService = {
       data.version = CURRENT_VERSION;
       await setData(data);
     }
+  },
+
+  /**
+   * Get storage quota info (Chrome extension only)
+   * Returns usage percentage and warning if approaching limit
+   */
+  async getStorageQuota(): Promise<{ usedBytes: number; quotaBytes: number; percentage: number; warning: boolean }> {
+    const QUOTA_BYTES = 5 * 1024 * 1024; // 5MB chrome.storage.local limit
+    const WARNING_THRESHOLD = 0.8; // Warn at 80%
+
+    if (typeof chrome !== 'undefined' && chrome.storage?.local?.getBytesInUse) {
+      const usedBytes = await chrome.storage.local.getBytesInUse(STORAGE_KEY);
+      const percentage = usedBytes / QUOTA_BYTES;
+      return {
+        usedBytes,
+        quotaBytes: QUOTA_BYTES,
+        percentage,
+        warning: percentage >= WARNING_THRESHOLD
+      };
+    }
+
+    // Fallback for localStorage (estimate)
+    const data = localStorage.getItem(STORAGE_KEY) || '';
+    const usedBytes = new Blob([data]).size;
+    const percentage = usedBytes / QUOTA_BYTES;
+    return {
+      usedBytes,
+      quotaBytes: QUOTA_BYTES,
+      percentage,
+      warning: percentage >= WARNING_THRESHOLD
+    };
   }
 };

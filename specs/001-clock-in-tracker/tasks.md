@@ -146,14 +146,14 @@ Blocking prerequisites for all user stories.
 
 **Independent Test**: Navigate to app.beefor.io → Trigger auto-fill → Verify fields populated correctly.
 
-- [ ] T053 [US5] Research Beefor form structure and submission endpoints
-- [ ] T054 [US5] Create Beefor service module in `src/lib/services/beefor/index.ts`
-- [ ] T055 [US5] Implement page detection for app.beefor.io in content script
-- [ ] T056 [US5] Create content script for Beefor injection in `static/content-beefor.js`
-- [ ] T057 [US5] Add host permission for app.beefor.io in `static/manifest.json`
-- [ ] T058 [US5] Implement data mapping from TimeEntry to Beefor fields
-- [ ] T059 [US5] Add "Auto-fill Beefor" button to popup when on Beefor page
-- [ ] T060 [US5] Handle auto-fill errors and show user feedback
+- [x] T053 [US5] Research Beefor form structure and submission endpoints
+- [x] T054 [US5] Create Beefor service module in `src/lib/services/beefor/index.ts`
+- [x] T055 [US5] Implement page detection for app.beefor.io in content script
+- [x] T056 [US5] Create content script for Beefor injection in `static/content-beefor.js`
+- [x] T057 [US5] Add host permission for app.beefor.io in `static/manifest.json`
+- [x] T058 [US5] Implement data mapping from TimeEntry to Beefor fields
+- [x] T059 [US5] Add "Auto-fill Beefor" button to popup when on Beefor page
+- [x] T060 [US5] Handle auto-fill errors and show user feedback
 
 ---
 
@@ -163,7 +163,7 @@ Final refinements and export functionality.
 
 - [x] T061 Implement JSON export functionality in `src/lib/services/storage.ts`
 - [x] T062 Add export button to Header component
-- [ ] T063 Add storage quota warning when approaching limit
+- [x] T063 Add storage quota warning when approaching limit
 - [x] T064 Review and document all components in `src/lib/components/`
 - [x] T065 Run full lint and type check, fix any issues
 - [x] T066 Create README.md with setup and usage instructions
@@ -178,7 +178,7 @@ Final refinements and export functionality.
 
 - [x] T067 [US6] Add UserPreferences interface to `src/lib/types/index.ts`
 - [x] T068 [US6] Create preferences store in `src/lib/stores/preferences.svelte.ts`
-- [ ] T069 [US6] Update storage service to handle preferences in `src/lib/services/storage.ts`
+- [x] T069 [US6] Update storage service to handle preferences in `src/lib/services/storage.ts`
 - [x] T070 [US6] Create PreferencesPage component in `src/lib/components/PreferencesPage.svelte`
 - [x] T071 [US6] [P] Create ThemeSelector component in `src/lib/components/ThemeSelector.svelte`
 - [x] T072 [US6] [P] Create AutoClockConfig component in `src/lib/components/AutoClockConfig.svelte`

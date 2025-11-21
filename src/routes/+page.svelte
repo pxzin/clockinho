@@ -19,6 +19,7 @@
   import { preferencesStore } from '$lib/stores/preferences.svelte';
   import { createDailyRecord, getDaysWithData, getEntriesForMonth, calculateTotalMinutes } from '$lib/services/timeCalculations';
   import { storageService } from '$lib/services/storage';
+  import { checkBeeforPage, triggerAutoFillDay, triggerAutoFillMonth } from '$lib/services/beefor';
   import { OverlapError } from '$lib/types';
   import { untrack } from 'svelte';
 
@@ -26,13 +27,49 @@
   let editingEntryId = $state<string | null>(null);
   let formError = $state('');
   let showPreferences = $state(false);
+  let storageWarning = $state(false);
+  let beeforAvailable = $state(false);
+  let beeforStatus = $state('');
 
   $effect(() => {
     untrack(() => {
       entriesStore.load();
       preferencesStore.load();
+      checkStorageQuota();
+      checkBeefor();
     });
   });
+
+  async function checkBeefor() {
+    beeforAvailable = await checkBeeforPage();
+  }
+
+  async function checkStorageQuota() {
+    const quota = await storageService.getStorageQuota();
+    storageWarning = quota.warning;
+  }
+
+  async function handleBeeforFillDay() {
+    beeforStatus = 'Filling day...';
+    const result = await triggerAutoFillDay(uiStore.selectedDate);
+    if (result.error) {
+      beeforStatus = `Error: ${result.error}`;
+    } else {
+      beeforStatus = result.filled > 0 ? 'Day filled!' : 'No entries for this day';
+    }
+    setTimeout(() => { beeforStatus = ''; }, 3000);
+  }
+
+  async function handleBeeforFillMonth() {
+    beeforStatus = 'Filling month...';
+    const result = await triggerAutoFillMonth(uiStore.selectedYear, uiStore.selectedMonth);
+    if (result.error) {
+      beeforStatus = `Error: ${result.error}`;
+    } else {
+      beeforStatus = `Filled ${result.filled} days`;
+    }
+    setTimeout(() => { beeforStatus = ''; }, 3000);
+  }
 
   $effect(() => {
     applyTheme(preferencesStore.preferences.theme);
@@ -181,8 +218,19 @@
     onchange={handleImport}
   />
 
-  <Header subtitle="Track your work hours" onSettingsClick={() => showPreferences = true}>
+  <Header subtitle="Track your work hours" onSettingsClick={() => showPreferences = true} {storageWarning}>
     {#snippet actions()}
+      {#if beeforAvailable}
+        {#if uiStore.viewMode === 'day'}
+          <Button variant="solid" size="sm" onclick={handleBeeforFillDay}>
+            {beeforStatus || 'Fill Day'}
+          </Button>
+        {:else}
+          <Button variant="solid" size="sm" onclick={handleBeeforFillMonth}>
+            {beeforStatus || 'Fill Month'}
+          </Button>
+        {/if}
+      {/if}
       <Button variant="ghost" size="sm" onclick={handleImportClick}>
         Import
       </Button>

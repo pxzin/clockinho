@@ -19,9 +19,25 @@
     return new Date().toTimeString().slice(0, 5);
   }
 
-  let date = $state(entry ? entry.startTime.slice(0, 10) : getDefaultDate());
-  let startTime = $state(entry ? entry.startTime.slice(11, 16) : getDefaultTime());
-  let endTime = $state(entry?.endTime ? entry.endTime.slice(11, 16) : '');
+  // Convert ISO string to local date/time for form inputs
+  function isoToLocalDate(isoString: string): string {
+    const date = new Date(isoString);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  function isoToLocalTime(isoString: string): string {
+    const date = new Date(isoString);
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${hours}:${minutes}`;
+  }
+
+  let date = $state(entry ? isoToLocalDate(entry.startTime) : getDefaultDate());
+  let startTime = $state(entry ? isoToLocalTime(entry.startTime) : getDefaultTime());
+  let endTime = $state(entry?.endTime ? isoToLocalTime(entry.endTime) : '');
   let error = $state('');
 
   function handleSubmit(e: Event) {

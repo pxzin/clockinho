@@ -5,7 +5,8 @@
   "version": "0.1.0",
   "permissions": [
     "storage",
-    "alarms"
+    "alarms",
+    "tabs"
   ],
   "host_permissions": [
     "https://app.beefor.io/*"
@@ -27,5 +28,12 @@
   "background": {
     "service_worker": "background.js",
     "type": "module"
-  }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://app.beefor.io/time-sheet-beefor/*"],
+      "js": ["content-beefor.js"],
+      "run_at": "document_idle"
+    }
+  ]
 }
