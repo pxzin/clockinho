@@ -1,0 +1,34 @@
+<script lang="ts">
+  interface Props {
+    type?: 'text' | 'time' | 'date';
+    value?: string;
+    placeholder?: string;
+    disabled?: boolean;
+    oninput?: (value: string) => void;
+    class?: string;
+  }
+
+  let {
+    type = 'text',
+    value = $bindable(''),
+    placeholder = '',
+    disabled = false,
+    oninput,
+    class: className = ''
+  }: Props = $props();
+
+  function handleInput(e: Event) {
+    const target = e.target as HTMLInputElement;
+    value = target.value;
+    oninput?.(target.value);
+  }
+</script>
+
+<input
+  {type}
+  {value}
+  {placeholder}
+  {disabled}
+  oninput={handleInput}
+  class="w-full px-3 py-2 bg-gray1 border border-gray7 rounded-md text-gray12 placeholder-gray9 focus:outline-none focus:ring-2 focus:ring-primary7 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed {className}"
+/>

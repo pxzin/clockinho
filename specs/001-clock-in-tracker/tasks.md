@@ -29,13 +29,13 @@ graph TD
 
 Project initialization and tooling configuration.
 
-- [ ] T001 Initialize SvelteKit project with TypeScript in repository root
-- [ ] T002 [P] Configure UnoCSS with Radix preset in `uno.config.ts`
-- [ ] T003 [P] Configure ESLint + Prettier in `eslint.config.js` and `.prettierrc`
-- [ ] T004 [P] Configure Vitest in `vite.config.ts`
-- [ ] T005 Create TypeScript interfaces in `src/lib/types/index.ts` per data-model.md
-- [ ] T006 Create Chrome extension manifest v3 in `static/manifest.json`
-- [ ] T007 Configure SvelteKit static adapter in `svelte.config.js`
+- [x] T001 Initialize SvelteKit project with TypeScript in repository root
+- [x] T002 [P] Configure UnoCSS with Radix preset in `uno.config.ts`
+- [x] T003 [P] Configure ESLint + Prettier in `eslint.config.js` and `.prettierrc`
+- [x] T004 [P] Configure Vitest in `vite.config.ts`
+- [x] T005 Create TypeScript interfaces in `src/lib/types/index.ts` per data-model.md
+- [x] T006 Create Chrome extension manifest v3 in `static/manifest.json`
+- [x] T007 Configure SvelteKit static adapter in `svelte.config.js`
 
 ---
 
@@ -43,20 +43,20 @@ Project initialization and tooling configuration.
 
 Blocking prerequisites for all user stories.
 
-- [ ] T008 Implement storage service in `src/lib/services/storage.ts` per storage-api.md contract
-- [ ] T009 [P] Implement time calculation utilities in `src/lib/services/timeCalculations.ts`
-- [ ] T010 [P] Implement date formatting utilities in `src/lib/utils/formatDate.ts`
-- [ ] T011 [P] Create Button primitive component in `src/lib/components/primitives/Button.svelte`
-- [ ] T012 [P] Create Card primitive component in `src/lib/components/primitives/Card.svelte`
-- [ ] T013 [P] Create Input primitive component in `src/lib/components/primitives/Input.svelte`
-- [ ] T014 [P] Create Icon primitive component in `src/lib/components/primitives/Icon.svelte`
-- [ ] T015 Create primitives barrel export in `src/lib/components/primitives/index.ts`
-- [ ] T016 [P] Create EmptyState component in `src/lib/components/EmptyState.svelte`
-- [ ] T017 [P] Create LoadingState component in `src/lib/components/LoadingState.svelte`
-- [ ] T018 [P] Create ErrorState component in `src/lib/components/ErrorState.svelte`
-- [ ] T019 Create global styles with Radix tokens in `src/app.css`
-- [ ] T020 Create entries store with Svelte 5 runes in `src/lib/stores/entries.svelte.ts`
-- [ ] T021 Create UI state store in `src/lib/stores/ui.svelte.ts`
+- [x] T008 Implement storage service in `src/lib/services/storage.ts` per storage-api.md contract
+- [x] T009 [P] Implement time calculation utilities in `src/lib/services/timeCalculations.ts`
+- [x] T010 [P] Implement date formatting utilities in `src/lib/utils/formatDate.ts`
+- [x] T011 [P] Create Button primitive component in `src/lib/components/primitives/Button.svelte`
+- [x] T012 [P] Create Card primitive component in `src/lib/components/primitives/Card.svelte`
+- [x] T013 [P] Create Input primitive component in `src/lib/components/primitives/Input.svelte`
+- [x] T014 [P] Create Icon primitive component in `src/lib/components/primitives/Icon.svelte`
+- [x] T015 Create primitives barrel export in `src/lib/components/primitives/index.ts`
+- [x] T016 [P] Create EmptyState component in `src/lib/components/EmptyState.svelte`
+- [x] T017 [P] Create LoadingState component in `src/lib/components/LoadingState.svelte`
+- [x] T018 [P] Create ErrorState component in `src/lib/components/ErrorState.svelte`
+- [x] T019 Create global styles with Radix tokens in `src/app.css`
+- [x] T020 Create entries store with Svelte 5 runes in `src/lib/stores/entries.svelte.ts`
+- [x] T021 Create UI state store in `src/lib/stores/ui.svelte.ts`
 
 ---
 
@@ -66,14 +66,14 @@ Blocking prerequisites for all user stories.
 
 **Independent Test**: Open app → Click "Clock In" → Wait → Click "Clock Out" → Verify entry recorded with correct timestamps.
 
-- [ ] T022 [US1] Create Clock component (live time display) in `src/lib/components/Clock.svelte`
-- [ ] T023 [US1] Create ClockInButton component in `src/lib/components/ClockInButton.svelte`
-- [ ] T024 [US1] Create Header component in `src/lib/components/Header.svelte`
-- [ ] T025 [US1] Implement clock-in action in entries store `src/lib/stores/entries.svelte.ts`
-- [ ] T026 [US1] Implement clock-out action in entries store `src/lib/stores/entries.svelte.ts`
-- [ ] T027 [US1] Implement active entry elapsed time calculation in `src/lib/services/timeCalculations.ts`
-- [ ] T028 [US1] Create main page layout with clock-in UI in `src/routes/+page.svelte`
-- [ ] T029 [US1] Add visual indicator for clocked-in state in ClockInButton component
+- [x] T022 [US1] Create Clock component (live time display) in `src/lib/components/Clock.svelte`
+- [x] T023 [US1] Create ClockInButton component in `src/lib/components/ClockInButton.svelte`
+- [x] T024 [US1] Create Header component in `src/lib/components/Header.svelte`
+- [x] T025 [US1] Implement clock-in action in entries store `src/lib/stores/entries.svelte.ts`
+- [x] T026 [US1] Implement clock-out action in entries store `src/lib/stores/entries.svelte.ts`
+- [x] T027 [US1] Implement active entry elapsed time calculation in `src/lib/services/timeCalculations.ts`
+- [x] T028 [US1] Create main page layout with clock-in UI in `src/routes/+page.svelte`
+- [x] T029 [US1] Add visual indicator for clocked-in state in ClockInButton component
 - [ ] T030 [US1] Write unit tests for clock-in/out logic in `tests/unit/stores/entries.test.ts`
 
 ---
@@ -84,13 +84,13 @@ Blocking prerequisites for all user stories.
 
 **Independent Test**: Navigate to different dates → Verify entries display correctly with accurate totals.
 
-- [ ] T031 [US2] Create DateSelector component in `src/lib/components/DateSelector.svelte`
-- [ ] T032 [US2] Create DayEntries component in `src/lib/components/DayEntries.svelte`
-- [ ] T033 [US2] Implement getEntriesByDate in storage service `src/lib/services/storage.ts`
-- [ ] T034 [US2] Implement daily total calculation in `src/lib/services/timeCalculations.ts`
-- [ ] T035 [US2] Add selected date state to UI store `src/lib/stores/ui.svelte.ts`
-- [ ] T036 [US2] Integrate DateSelector and DayEntries into main page `src/routes/+page.svelte`
-- [ ] T037 [US2] Add empty state when no entries for selected date
+- [x] T031 [US2] Create DateSelector component in `src/lib/components/DateSelector.svelte`
+- [x] T032 [US2] Create DayEntries component in `src/lib/components/DayEntries.svelte`
+- [x] T033 [US2] Implement getEntriesByDate in storage service `src/lib/services/storage.ts`
+- [x] T034 [US2] Implement daily total calculation in `src/lib/services/timeCalculations.ts`
+- [x] T035 [US2] Add selected date state to UI store `src/lib/stores/ui.svelte.ts`
+- [x] T036 [US2] Integrate DateSelector and DayEntries into main page `src/routes/+page.svelte`
+- [x] T037 [US2] Add empty state when no entries for selected date
 - [ ] T038 [US2] Write unit tests for date filtering in `tests/unit/services/storage.test.ts`
 
 ---
