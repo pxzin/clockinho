@@ -5,14 +5,13 @@
   import { formatDuration, calculateDuration } from '$lib/services/timeCalculations';
 
   interface Props {
-    date: string;
     entries: TimeEntry[];
     totalMinutes: number;
     onEdit: (id: string) => void;
     onDelete: (id: string) => void;
   }
 
-  let { date, entries, totalMinutes, onEdit, onDelete }: Props = $props();
+  let { entries, totalMinutes, onEdit, onDelete }: Props = $props();
 
   function formatTimeRange(entry: TimeEntry): string {
     const start = new Date(entry.startTime).toLocaleTimeString('en-US', {

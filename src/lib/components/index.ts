@@ -7,6 +7,7 @@ export { default as ClockInButton } from './ClockInButton.svelte';
 export { default as Header } from './Header.svelte';
 export { default as DateSelector } from './DateSelector.svelte';
 export { default as DayEntries } from './DayEntries.svelte';
+export { default as EntryForm } from './EntryForm.svelte';
 
 // State components
 export { default as EmptyState } from './EmptyState.svelte';

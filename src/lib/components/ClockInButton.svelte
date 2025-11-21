@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
   import type { TimeEntry } from '$lib/types';
   import { Button, Icon } from './primitives';
   import { formatElapsed, calculateElapsed } from '$lib/services/timeCalculations';
@@ -15,20 +14,13 @@
   let elapsed = $state('00:00:00');
 
   // Update elapsed time every second when clocked in
-  onMount(() => {
-    const interval = setInterval(() => {
-      if (activeEntry) {
-        elapsed = formatElapsed(calculateElapsed(activeEntry));
-      }
-    }, 1000);
-
-    return () => clearInterval(interval);
-  });
-
-  // Update elapsed immediately when activeEntry changes
   $effect(() => {
     if (activeEntry) {
       elapsed = formatElapsed(calculateElapsed(activeEntry));
+      const interval = setInterval(() => {
+        elapsed = formatElapsed(calculateElapsed(activeEntry));
+      }, 1000);
+      return () => clearInterval(interval);
     } else {
       elapsed = '00:00:00';
     }

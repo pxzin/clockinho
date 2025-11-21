@@ -74,7 +74,7 @@ Blocking prerequisites for all user stories.
 - [x] T027 [US1] Implement active entry elapsed time calculation in `src/lib/services/timeCalculations.ts`
 - [x] T028 [US1] Create main page layout with clock-in UI in `src/routes/+page.svelte`
 - [x] T029 [US1] Add visual indicator for clocked-in state in ClockInButton component
-- [ ] T030 [US1] Write unit tests for clock-in/out logic in `tests/unit/stores/entries.test.ts`
+- [x] T030 [US1] Write unit tests for clock-in/out logic in `tests/unit/stores/entries.test.ts`
 
 ---
 
@@ -91,7 +91,7 @@ Blocking prerequisites for all user stories.
 - [x] T035 [US2] Add selected date state to UI store `src/lib/stores/ui.svelte.ts`
 - [x] T036 [US2] Integrate DateSelector and DayEntries into main page `src/routes/+page.svelte`
 - [x] T037 [US2] Add empty state when no entries for selected date
-- [ ] T038 [US2] Write unit tests for date filtering in `tests/unit/services/storage.test.ts`
+- [x] T038 [US2] Write unit tests for date filtering in `tests/unit/services/storage.test.ts`
 
 ---
 
@@ -101,13 +101,13 @@ Blocking prerequisites for all user stories.
 
 **Independent Test**: Load extension in Chrome → Clock in → Close popup → Reopen → Verify state persisted.
 
-- [ ] T039 [US3] Update manifest.json with popup configuration in `static/manifest.json`
-- [ ] T040 [US3] Add extension icons (16, 48, 128px) to `static/icons/`
-- [ ] T041 [US3] Configure build output for extension in `svelte.config.js`
-- [ ] T042 [US3] Test storage persistence across popup open/close cycles
-- [ ] T043 [US3] Add responsive styles for popup dimensions (320-400px width) in `src/app.css`
-- [ ] T044 [US3] Create service worker for 9-hour auto-close in `static/background.js`
-- [ ] T045 [US3] Register alarm for auto-close check in background service worker
+- [x] T039 [US3] Update manifest.json with popup configuration in `static/manifest.json`
+- [x] T040 [US3] Add extension icons (16, 48, 128px) to `static/icons/`
+- [x] T041 [US3] Configure build output for extension in `svelte.config.js`
+- [x] T042 [US3] Test storage persistence across popup open/close cycles
+- [x] T043 [US3] Add responsive styles for popup dimensions (320-400px width) in `src/app.css`
+- [x] T044 [US3] Create service worker for 9-hour auto-close in `static/background.js`
+- [x] T045 [US3] Register alarm for auto-close check in background service worker
 
 ---
 
@@ -117,13 +117,13 @@ Blocking prerequisites for all user stories.
 
 **Independent Test**: Create entry → Edit times → Verify changes persist and totals recalculate.
 
-- [ ] T046 [US4] Create EntryForm component in `src/lib/components/EntryForm.svelte`
-- [ ] T047 [US4] Implement entry validation (overlap detection) in `src/lib/services/storage.ts`
-- [ ] T048 [US4] Add edit action to DayEntries component
-- [ ] T049 [US4] Add delete action with confirmation to DayEntries component
-- [ ] T050 [US4] Implement manual entry creation flow in main page
-- [ ] T051 [US4] Add overlap error handling and user alert
-- [ ] T052 [US4] Write unit tests for overlap detection in `tests/unit/services/storage.test.ts`
+- [x] T046 [US4] Create EntryForm component in `src/lib/components/EntryForm.svelte`
+- [x] T047 [US4] Implement entry validation (overlap detection) in `src/lib/services/storage.ts`
+- [x] T048 [US4] Add edit action to DayEntries component
+- [x] T049 [US4] Add delete action with confirmation to DayEntries component
+- [x] T050 [US4] Implement manual entry creation flow in main page
+- [x] T051 [US4] Add overlap error handling and user alert
+- [x] T052 [US4] Write unit tests for overlap detection in `tests/unit/services/storage.test.ts`
 
 ---
 
@@ -148,12 +148,12 @@ Blocking prerequisites for all user stories.
 
 Final refinements and export functionality.
 
-- [ ] T061 Implement JSON export functionality in `src/lib/services/storage.ts`
-- [ ] T062 Add export button to Header component
+- [x] T061 Implement JSON export functionality in `src/lib/services/storage.ts`
+- [x] T062 Add export button to Header component
 - [ ] T063 Add storage quota warning when approaching limit
-- [ ] T064 Review and document all components in `src/lib/components/`
-- [ ] T065 Run full lint and type check, fix any issues
-- [ ] T066 Create README.md with setup and usage instructions
+- [x] T064 Review and document all components in `src/lib/components/`
+- [x] T065 Run full lint and type check, fix any issues
+- [x] T066 Create README.md with setup and usage instructions
 
 ---
 

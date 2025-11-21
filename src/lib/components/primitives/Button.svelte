@@ -5,6 +5,7 @@
     variant?: 'solid' | 'outline' | 'ghost';
     color?: 'primary' | 'gray' | 'danger';
     size?: 'sm' | 'md' | 'lg' | 'full';
+    type?: 'button' | 'submit' | 'reset';
     disabled?: boolean;
     onclick?: () => void;
     class?: string;
@@ -15,6 +16,7 @@
     variant = 'solid',
     color = 'primary',
     size = 'md',
+    type = 'button',
     disabled = false,
     onclick,
     class: className = '',
@@ -53,6 +55,6 @@
   );
 </script>
 
-<button class={classes} {disabled} onclick={onclick}>
+<button {type} class={classes} {disabled} onclick={onclick}>
   {@render children()}
 </button>

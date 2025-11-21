@@ -4,6 +4,8 @@
     value?: string;
     placeholder?: string;
     disabled?: boolean;
+    required?: boolean;
+    id?: string;
     oninput?: (value: string) => void;
     class?: string;
   }
@@ -13,6 +15,8 @@
     value = $bindable(''),
     placeholder = '',
     disabled = false,
+    required = false,
+    id,
     oninput,
     class: className = ''
   }: Props = $props();
@@ -29,6 +33,8 @@
   {value}
   {placeholder}
   {disabled}
+  {required}
+  {id}
   oninput={handleInput}
   class="w-full px-3 py-2 bg-gray1 border border-gray7 rounded-md text-gray12 placeholder-gray9 focus:outline-none focus:ring-2 focus:ring-primary7 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed {className}"
 />
