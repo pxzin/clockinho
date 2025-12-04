@@ -4,6 +4,7 @@
   import { Card, Button } from './primitives';
   import ThemeSelector from './ThemeSelector.svelte';
   import AutoClockConfig from './AutoClockConfig.svelte';
+  import DailyTargetConfig from './DailyTargetConfig.svelte';
 
   interface Props {
     onClose: () => void;
@@ -22,6 +23,14 @@
 
   function handleAutoClockOutChange(config: UserPreferences['autoClockIn'] | UserPreferences['autoClockOut']) {
     preferencesStore.updateAutoClockOut(config as UserPreferences['autoClockOut']);
+  }
+
+  function handleDailyTargetChange(minutes: number) {
+    preferencesStore.updateDailyTarget(minutes);
+  }
+
+  function handleBreakChange(minutes: number) {
+    preferencesStore.updateDefaultBreak(minutes);
   }
 
   function applyTheme(theme: UserPreferences['theme']) {
@@ -45,6 +54,13 @@
     <ThemeSelector
       value={preferencesStore.preferences.theme}
       onChange={handleThemeChange}
+    />
+
+    <DailyTargetConfig
+      dailyTargetMinutes={preferencesStore.preferences.dailyTargetMinutes}
+      defaultBreakMinutes={preferencesStore.preferences.defaultBreakMinutes}
+      onDailyTargetChange={handleDailyTargetChange}
+      onBreakChange={handleBreakChange}
     />
 
     <AutoClockConfig

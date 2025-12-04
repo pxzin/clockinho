@@ -12,6 +12,7 @@ export { default as PreferencesPage } from './PreferencesPage.svelte';
 export { default as ThemeSelector } from './ThemeSelector.svelte';
 export { default as AutoClockConfig } from './AutoClockConfig.svelte';
 export { default as WeekdaySelector } from './WeekdaySelector.svelte';
+export { default as DailyTargetConfig } from './DailyTargetConfig.svelte';
 export { default as MonthCalendar } from './MonthCalendar.svelte';
 export { default as MonthSelector } from './MonthSelector.svelte';
 

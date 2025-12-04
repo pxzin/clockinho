@@ -36,5 +36,16 @@
   {required}
   {id}
   oninput={handleInput}
-  class="w-full px-3 py-2 bg-gray1 border border-gray7 rounded-md text-gray12 placeholder-gray9 focus:outline-none focus:ring-2 focus:ring-primary7 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed {className}"
+  class="input-field w-full px-3 py-2 bg-gray1 border border-gray7 rounded-md text-gray12 placeholder-gray9 focus:outline-none focus:ring-2 focus:ring-primary7 focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed {className}"
 />
+
+<style>
+  .input-field::-webkit-calendar-picker-indicator {
+    filter: invert(0.7);
+    cursor: pointer;
+  }
+
+  .input-field::-webkit-calendar-picker-indicator:hover {
+    filter: invert(0.9);
+  }
+</style>

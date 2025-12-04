@@ -136,6 +136,10 @@ export interface UserPreferences {
     /** HH:MM format (local time), e.g., "18:00" */
     time: string | null;
   };
+  /** Daily work target in minutes (default: 480 = 8 hours) */
+  dailyTargetMinutes: number;
+  /** Default break duration in minutes when no break entry exists (default: 60 = 1 hour) */
+  defaultBreakMinutes: number;
 }
 
 /**
@@ -144,5 +148,7 @@ export interface UserPreferences {
 export const defaultPreferences: UserPreferences = {
   theme: 'dark',
   autoClockIn: { enabled: false, time: null, weekdays: [1, 2, 3, 4, 5] },
-  autoClockOut: { enabled: false, time: null }
+  autoClockOut: { enabled: false, time: null },
+  dailyTargetMinutes: 480, // 8 hours
+  defaultBreakMinutes: 60 // 1 hour
 };

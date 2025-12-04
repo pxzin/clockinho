@@ -12,7 +12,7 @@ const localStorageMock = (() => {
   };
 })();
 
-Object.defineProperty(global, 'localStorage', { value: localStorageMock });
+Object.defineProperty(globalThis, 'localStorage', { value: localStorageMock });
 
 const PREFS_KEY = 'clockinho_preferences';
 
@@ -82,7 +82,9 @@ describe('Preferences Store', () => {
       const prefs: UserPreferences = {
         theme: 'light',
         autoClockIn: { enabled: true, time: '08:30', weekdays: [1, 2, 3, 4, 5] },
-        autoClockOut: { enabled: true, time: '18:00' }
+        autoClockOut: { enabled: true, time: '18:00' },
+        dailyTargetMinutes: 480,
+        defaultBreakMinutes: 60
       };
 
       localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
@@ -97,7 +99,9 @@ describe('Preferences Store', () => {
       const prefs: UserPreferences = {
         theme: 'system',
         autoClockIn: { enabled: false, time: null, weekdays: [1, 2, 3, 4, 5] },
-        autoClockOut: { enabled: false, time: null }
+        autoClockOut: { enabled: false, time: null },
+        dailyTargetMinutes: 480,
+        defaultBreakMinutes: 60
       };
 
       localStorageMock.getItem.mockReturnValueOnce(JSON.stringify(prefs));

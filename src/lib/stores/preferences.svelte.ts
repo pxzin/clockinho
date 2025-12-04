@@ -47,6 +47,14 @@ function createPreferencesStore() {
     await save({ ...preferences, autoClockOut: config });
   }
 
+  async function updateDailyTarget(minutes: number): Promise<void> {
+    await save({ ...preferences, dailyTargetMinutes: minutes });
+  }
+
+  async function updateDefaultBreak(minutes: number): Promise<void> {
+    await save({ ...preferences, defaultBreakMinutes: minutes });
+  }
+
   return {
     get preferences() { return preferences; },
     get loading() { return loading; },
@@ -54,7 +62,9 @@ function createPreferencesStore() {
     save,
     updateTheme,
     updateAutoClockIn,
-    updateAutoClockOut
+    updateAutoClockOut,
+    updateDailyTarget,
+    updateDefaultBreak
   };
 }
 

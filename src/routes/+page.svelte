@@ -17,11 +17,12 @@
   import { entriesStore } from '$lib/stores/entries.svelte';
   import { uiStore } from '$lib/stores/ui.svelte';
   import { preferencesStore } from '$lib/stores/preferences.svelte';
-  import { createDailyRecord, getDaysWithData, getEntriesForMonth, calculateTotalMinutes } from '$lib/services/timeCalculations';
+  import { createDailyRecord, getDaysWithData, getEntriesForMonth, calculateTotalMinutes, getLocalDate } from '$lib/services/timeCalculations';
   import { storageService } from '$lib/services/storage';
   import { checkBeeforPage, triggerAutoFillDay, triggerAutoFillMonth } from '$lib/services/beefor';
   import { OverlapError } from '$lib/types';
   import { untrack } from 'svelte';
+  import { getTodayISO } from '$lib/utils/formatDate';
 
   let showAddForm = $state(false);
   let editingEntryId = $state<string | null>(null);
@@ -146,6 +147,66 @@
     formError = '';
   }
 
+  /**
+   * Generate fake entries for the selected day
+   * Pattern: morning (08:30-09:30 to 12:30-13:30) + afternoon (13:30-14:30 to 18:00-19:00)
+   */
+  async function handleAutoFillDay() {
+    const date = uiStore.selectedDate;
+
+    // Check if day already has entries
+    if (dailyRecord.entries.length > 0) {
+      if (!confirm('This day already has entries. Replace them?')) {
+        return;
+      }
+      // Delete existing entries for this day
+      for (const entry of dailyRecord.entries) {
+        await entriesStore.deleteEntry(entry.id);
+      }
+    }
+
+    // Random helpers
+    const randomMinutes = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+    // Morning entry: start between 08:30-09:30, end between 12:30-13:30
+    const morningStartHour = 8;
+    const morningStartMin = randomMinutes(30, 90); // 08:30 to 09:30
+    const morningEndHour = 12;
+    const morningEndMin = randomMinutes(30, 90); // 12:30 to 13:30
+
+    // Afternoon entry: start between 13:30-14:30, end between 18:00-19:00
+    const afternoonStartHour = 13;
+    const afternoonStartMin = randomMinutes(30, 90); // 13:30 to 14:30
+    const afternoonEndHour = 18;
+    const afternoonEndMin = randomMinutes(0, 60); // 18:00 to 19:00
+
+    // Create ISO strings (using local timezone)
+    const createTime = (hour: number, min: number) => {
+      const d = new Date(date + 'T12:00:00');
+      d.setHours(Math.floor(hour + min / 60), min % 60, 0, 0);
+      return d.toISOString();
+    };
+
+    try {
+      // Create morning entry
+      await entriesStore.createEntry(
+        createTime(morningStartHour, morningStartMin),
+        createTime(morningEndHour, morningEndMin),
+        'complete'
+      );
+
+      // Create afternoon entry
+      await entriesStore.createEntry(
+        createTime(afternoonStartHour, afternoonStartMin),
+        createTime(afternoonEndHour, afternoonEndMin),
+        'complete'
+      );
+    } catch (e) {
+      console.error('Auto-fill failed:', e);
+      alert('Failed to auto-fill day: ' + (e instanceof Error ? e.message : 'Unknown error'));
+    }
+  }
+
   const dailyRecord = $derived(
     createDailyRecord(uiStore.selectedDate, entriesStore.entries)
   );
@@ -161,6 +222,14 @@
   const monthTotalMinutes = $derived(
     calculateTotalMinutes(getEntriesForMonth(entriesStore.entries, uiStore.selectedYear, uiStore.selectedMonth))
   );
+
+  // Completed entries for today (used in ClockInButton to show total worked time)
+  const completedEntriesToday = $derived(() => {
+    const today = getTodayISO();
+    return entriesStore.entries.filter(
+      e => e.status === 'complete' && getLocalDate(e.startTime) === today
+    );
+  });
 
   function handleMonthChange(year: number, month: number) {
     uiStore.setMonth(year, month);
@@ -201,7 +270,7 @@
       const data = JSON.parse(text);
       const result = await storageService.mergeImport(data);
       await entriesStore.load();
-      alert(`Import complete: ${result.added} added, ${result.replaced} replaced`);
+      alert(`Import complete: ${result.daysAffected} days affected (${result.added} entries added, ${result.replaced} entries replaced)`);
     } catch (err) {
       alert(`Import failed: ${err instanceof Error ? err.message : 'Unknown error'}`);
     }
@@ -256,6 +325,9 @@
       <div class="mt-4">
         <ClockInButton
           activeEntry={entriesStore.activeEntry}
+          completedEntriesToday={completedEntriesToday()}
+          dailyTargetMinutes={preferencesStore.preferences.dailyTargetMinutes}
+          defaultBreakMinutes={preferencesStore.preferences.defaultBreakMinutes}
           onClockIn={handleClockIn}
           onClockOut={handleClockOut}
         />
@@ -318,9 +390,12 @@
           />
         </div>
       {:else}
-        <div class="mt-4">
-          <Button variant="ghost" onclick={() => showAddForm = true} class="w-full">
+        <div class="mt-4 flex gap-2">
+          <Button variant="ghost" onclick={() => showAddForm = true} class="flex-1">
             + Add Entry
+          </Button>
+          <Button variant="ghost" onclick={handleAutoFillDay} class="flex-1">
+            Auto-fill Day
           </Button>
         </div>
       {/if}
