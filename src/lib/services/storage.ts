@@ -219,9 +219,11 @@ export const storageService = {
   },
 
   /**
-   * Merge import data with existing (adds new entries, replaces duplicates by ID)
+   * Merge import data with existing (replaces entire days that have imported data)
+   * - Days in import data: completely replaced with imported entries
+   * - Days not in import data: kept as-is
    */
-  async mergeImport(importData: ExportData): Promise<{ added: number; replaced: number }> {
+  async mergeImport(importData: ExportData): Promise<{ added: number; replaced: number; daysAffected: number }> {
     if (importData.version !== CURRENT_VERSION) {
       throw new IncompatibleVersionError(
         `Incompatible version: expected ${CURRENT_VERSION}, got ${importData.version}`,
@@ -231,23 +233,31 @@ export const storageService = {
     }
 
     const data = await getData();
-    const existingMap = new Map(data.entries.map(e => [e.id, e]));
-    let added = 0;
-    let replaced = 0;
 
+    // Get all unique days from import data
+    const importDays = new Set<string>();
     for (const entry of importData.entries) {
-      if (existingMap.has(entry.id)) {
-        existingMap.set(entry.id, entry);
-        replaced++;
-      } else {
-        existingMap.set(entry.id, entry);
-        added++;
-      }
+      importDays.add(getLocalDate(entry.startTime));
     }
 
-    data.entries = Array.from(existingMap.values());
+    // Keep existing entries that are NOT on days being imported
+    const keptEntries = data.entries.filter(
+      entry => !importDays.has(getLocalDate(entry.startTime))
+    );
+
+    // Count stats
+    const replacedEntries = data.entries.length - keptEntries.length;
+    const addedEntries = importData.entries.length;
+
+    // Merge: kept entries + all imported entries
+    data.entries = [...keptEntries, ...importData.entries];
     await setData(data);
-    return { added, replaced };
+
+    return {
+      added: addedEntries,
+      replaced: replacedEntries,
+      daysAffected: importDays.size
+    };
   },
 
   /**

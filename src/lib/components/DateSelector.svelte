@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button, Icon } from './primitives';
-  import { getRelativeDayLabel, isToday } from '$lib/utils/formatDate';
+  import { getRelativeDayLabel, isToday, formatDayOfWeek } from '$lib/utils/formatDate';
 
   interface Props {
     value: string;
@@ -26,6 +26,7 @@
   }
 
   const displayLabel = $derived(getRelativeDayLabel(value));
+  const dayOfWeek = $derived(formatDayOfWeek(value));
   const showTodayButton = $derived(!isToday(value));
 </script>
 
@@ -34,13 +35,16 @@
     <Icon name="i-mdi-chevron-left" />
   </Button>
 
-  <div class="flex items-center gap-2">
-    <span class="font-medium text-gray12">{displayLabel}</span>
-    {#if showTodayButton}
-      <Button variant="ghost" color="primary" size="sm" onclick={goToToday}>
-        Today
-      </Button>
-    {/if}
+  <div class="flex flex-col items-center gap-0.5">
+    <div class="flex items-center gap-2">
+      <span class="font-medium text-gray12">{displayLabel}</span>
+      {#if showTodayButton}
+        <Button variant="ghost" color="primary" size="sm" onclick={goToToday}>
+          Today
+        </Button>
+      {/if}
+    </div>
+    <span class="text-sm text-gray11">{dayOfWeek}</span>
   </div>
 
   <Button variant="ghost" color="gray" size="sm" onclick={nextDay}>

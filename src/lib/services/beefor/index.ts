@@ -77,7 +77,7 @@ export async function triggerAutoFillDay(date: string): Promise<BeeforFillResult
 /**
  * Trigger auto-fill for an entire month on the Beefor page
  * @param year - Year (e.g., 2025)
- * @param month - Month (1-12)
+ * @param month - Month (0-indexed, 0 = January, 11 = December)
  */
 export async function triggerAutoFillMonth(year: number, month: number): Promise<BeeforFillResult> {
   if (typeof chrome === 'undefined' || !chrome.tabs) {
@@ -90,10 +90,11 @@ export async function triggerAutoFillMonth(year: number, month: number): Promise
       return { filled: 0, skipped: 0, total: 0, error: 'No active tab' };
     }
 
+    // Convert from 0-indexed (JS Date) to 1-indexed (DD/MM/YYYY format)
     const response = await chrome.tabs.sendMessage(tab.id, {
       action: 'beefor-autofill-month',
       year,
-      month
+      month: month + 1
     });
 
     if (response?.error) {
