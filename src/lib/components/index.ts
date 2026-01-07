@@ -20,3 +20,9 @@ export { default as MonthSelector } from './MonthSelector.svelte';
 export { default as EmptyState } from './EmptyState.svelte';
 export { default as LoadingState } from './LoadingState.svelte';
 export { default as ErrorState } from './ErrorState.svelte';
+
+// Monthly goals components
+export { default as WorkScheduleConfig } from './WorkScheduleConfig.svelte';
+export { default as MonthlyGoalPrompt } from './MonthlyGoalPrompt.svelte';
+export { default as MonthlyGoalProgress } from './MonthlyGoalProgress.svelte';
+export { default as MonthlyGoalEditor } from './MonthlyGoalEditor.svelte';

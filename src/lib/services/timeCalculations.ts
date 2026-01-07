@@ -116,3 +116,84 @@ export function getEntriesForMonth(entries: TimeEntry[], year: number, month: nu
     return date.getFullYear() === year && date.getMonth() === month;
   });
 }
+
+/**
+ * Validate HH:MM time format
+ * @param time - String to validate
+ * @returns true if valid HH:MM format (00:00 - 23:59)
+ */
+export function isValidTimeFormat(time: string): boolean {
+  if (typeof time !== 'string') return false;
+  const regex = /^([01]\d|2[0-3]):([0-5]\d)$/;
+  return regex.test(time);
+}
+
+/**
+ * Compare two time strings in HH:MM format
+ * @param time1 - First time string
+ * @param time2 - Second time string
+ * @returns -1 if time1 < time2, 0 if equal, 1 if time1 > time2
+ */
+export function compareTime(time1: string, time2: string): -1 | 0 | 1 {
+  const [h1, m1] = time1.split(':').map(Number);
+  const [h2, m2] = time2.split(':').map(Number);
+  const mins1 = h1 * 60 + m1;
+  const mins2 = h2 * 60 + m2;
+
+  if (mins1 < mins2) return -1;
+  if (mins1 > mins2) return 1;
+  return 0;
+}
+
+/**
+ * Count workdays (Monday-Friday) in a month
+ * @param year - Year (e.g., 2026)
+ * @param month - Month 1-12
+ * @returns Number of workdays
+ */
+export function getWorkdaysInMonth(year: number, month: number): number {
+  const daysInMonth = new Date(year, month, 0).getDate();
+  let workdays = 0;
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const dayOfWeek = new Date(year, month - 1, day).getDay();
+    // 0 = Sunday, 6 = Saturday
+    if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+      workdays++;
+    }
+  }
+
+  return workdays;
+}
+
+/**
+ * Apply random offset to a time string
+ * @param baseTime - Base time in HH:MM format
+ * @param maxOffsetMinutes - Maximum offset in minutes
+ * @param direction - 'before' subtracts, 'after' adds the offset
+ * @returns Adjusted time in HH:MM format
+ */
+export function applyRandomOffset(
+  baseTime: string,
+  maxOffsetMinutes: number,
+  direction: 'before' | 'after'
+): string {
+  const [hours, minutes] = baseTime.split(':').map(Number);
+  const offset = Math.floor(Math.random() * (maxOffsetMinutes + 1));
+
+  let totalMinutes = hours * 60 + minutes;
+
+  if (direction === 'before') {
+    totalMinutes -= offset;
+  } else {
+    totalMinutes += offset;
+  }
+
+  // Clamp to valid range (00:00 - 23:59)
+  totalMinutes = Math.max(0, Math.min(totalMinutes, 23 * 60 + 59));
+
+  const newHours = Math.floor(totalMinutes / 60);
+  const newMins = totalMinutes % 60;
+
+  return `${String(newHours).padStart(2, '0')}:${String(newMins).padStart(2, '0')}`;
+}

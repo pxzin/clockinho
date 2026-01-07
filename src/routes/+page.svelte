@@ -12,12 +12,16 @@
     EntryForm,
     PreferencesPage,
     MonthCalendar,
-    MonthSelector
+    MonthSelector,
+    MonthlyGoalPrompt,
+    MonthlyGoalProgress,
+    MonthlyGoalEditor
   } from '$lib/components';
   import { entriesStore } from '$lib/stores/entries.svelte';
   import { uiStore } from '$lib/stores/ui.svelte';
   import { preferencesStore } from '$lib/stores/preferences.svelte';
-  import { createDailyRecord, getDaysWithData, getEntriesForMonth, calculateTotalMinutes, getLocalDate } from '$lib/services/timeCalculations';
+  import { monthlyGoalsStore } from '$lib/stores/monthlyGoals.svelte';
+  import { createDailyRecord, getDaysWithData, getEntriesForMonth, calculateTotalMinutes, getLocalDate, getWorkdaysInMonth, applyRandomOffset } from '$lib/services/timeCalculations';
   import { storageService } from '$lib/services/storage';
   import { checkBeeforPage, triggerAutoFillDay, triggerAutoFillMonth } from '$lib/services/beefor';
   import { OverlapError } from '$lib/types';
@@ -31,11 +35,16 @@
   let storageWarning = $state(false);
   let beeforAvailable = $state(false);
   let beeforStatus = $state('');
+  let showGoalPrompt = $state(false);
+  let showGoalEditor = $state(false);
+  let goalPromptSkipped = $state<Set<string>>(new Set());
+  let useGeneratedTimes = $state(false);
 
   $effect(() => {
     untrack(() => {
       entriesStore.load();
       preferencesStore.load();
+      monthlyGoalsStore.load();
       checkStorageQuota();
       checkBeefor();
     });
@@ -52,7 +61,7 @@
 
   async function handleBeeforFillDay() {
     beeforStatus = 'Filling day...';
-    const result = await triggerAutoFillDay(uiStore.selectedDate);
+    const result = await triggerAutoFillDay(uiStore.selectedDate, useGeneratedTimes);
     if (result.error) {
       beeforStatus = `Error: ${result.error}`;
     } else {
@@ -63,11 +72,14 @@
 
   async function handleBeeforFillMonth() {
     beeforStatus = 'Filling month...';
-    const result = await triggerAutoFillMonth(uiStore.selectedYear, uiStore.selectedMonth);
+    const result = await triggerAutoFillMonth(uiStore.selectedYear, uiStore.selectedMonth, useGeneratedTimes);
     if (result.error) {
       beeforStatus = `Error: ${result.error}`;
     } else {
-      beeforStatus = `Filled ${result.filled} days`;
+      const msg = result.filled > 0
+        ? `Filled ${result.filled} days` + (result.generated ? ` (${result.generated} generated)` : '')
+        : 'No days filled';
+      beeforStatus = msg;
     }
     setTimeout(() => { beeforStatus = ''; }, 3000);
   }
@@ -148,11 +160,12 @@
   }
 
   /**
-   * Generate fake entries for the selected day
-   * Pattern: morning (08:30-09:30 to 12:30-13:30) + afternoon (13:30-14:30 to 18:00-19:00)
+   * Generate entries for the selected day using user preferences
+   * Uses: workStartTime, workEndTime, randomnessThresholdMinutes, defaultBreakMinutes
    */
   async function handleAutoFillDay() {
     const date = uiStore.selectedDate;
+    const prefs = preferencesStore.preferences;
 
     // Check if day already has entries
     if (dailyRecord.entries.length > 0) {
@@ -165,40 +178,43 @@
       }
     }
 
-    // Random helpers
-    const randomMinutes = (min: number, max: number) => Math.floor(Math.random() * (max - min + 1)) + min;
+    // Generate times based on user preferences
+    const entrada = applyRandomOffset(prefs.workStartTime, prefs.randomnessThresholdMinutes, 'before');
+    const saida = applyRandomOffset(prefs.workEndTime, prefs.randomnessThresholdMinutes, 'after');
 
-    // Morning entry: start between 08:30-09:30, end between 12:30-13:30
-    const morningStartHour = 8;
-    const morningStartMin = randomMinutes(30, 90); // 08:30 to 09:30
-    const morningEndHour = 12;
-    const morningEndMin = randomMinutes(30, 90); // 12:30 to 13:30
+    // Lunch break: centered around 12:00 with slight variation
+    const lunchVariation = Math.floor(Math.random() * 31) - 15; // -15 to +15 minutes
+    const lunchStartMinutes = 12 * 60 + lunchVariation;
+    const lunchStartHours = Math.floor(lunchStartMinutes / 60);
+    const lunchStartMins = lunchStartMinutes % 60;
+    const saidaAlmoco = `${String(lunchStartHours).padStart(2, '0')}:${String(lunchStartMins).padStart(2, '0')}`;
 
-    // Afternoon entry: start between 13:30-14:30, end between 18:00-19:00
-    const afternoonStartHour = 13;
-    const afternoonStartMin = randomMinutes(30, 90); // 13:30 to 14:30
-    const afternoonEndHour = 18;
-    const afternoonEndMin = randomMinutes(0, 60); // 18:00 to 19:00
+    // Lunch return: lunch start + default break duration
+    const lunchEndMinutes = lunchStartMinutes + prefs.defaultBreakMinutes;
+    const lunchEndHours = Math.floor(lunchEndMinutes / 60);
+    const lunchEndMins = lunchEndMinutes % 60;
+    const voltaAlmoco = `${String(lunchEndHours).padStart(2, '0')}:${String(lunchEndMins).padStart(2, '0')}`;
 
-    // Create ISO strings (using local timezone)
-    const createTime = (hour: number, min: number) => {
+    // Helper to create ISO timestamp from HH:MM time string
+    const createTimeFromHHMM = (timeStr: string) => {
+      const [hours, minutes] = timeStr.split(':').map(Number);
       const d = new Date(date + 'T12:00:00');
-      d.setHours(Math.floor(hour + min / 60), min % 60, 0, 0);
+      d.setHours(hours, minutes, 0, 0);
       return d.toISOString();
     };
 
     try {
-      // Create morning entry
+      // Create morning entry (entrada -> saída para almoço)
       await entriesStore.createEntry(
-        createTime(morningStartHour, morningStartMin),
-        createTime(morningEndHour, morningEndMin),
+        createTimeFromHHMM(entrada),
+        createTimeFromHHMM(saidaAlmoco),
         'complete'
       );
 
-      // Create afternoon entry
+      // Create afternoon entry (volta do almoço -> saída)
       await entriesStore.createEntry(
-        createTime(afternoonStartHour, afternoonStartMin),
-        createTime(afternoonEndHour, afternoonEndMin),
+        createTimeFromHHMM(voltaAlmoco),
+        createTimeFromHHMM(saida),
         'complete'
       );
     } catch (e) {
@@ -233,6 +249,85 @@
 
   function handleMonthChange(year: number, month: number) {
     uiStore.setMonth(year, month);
+  }
+
+  // Monthly goal prompt handling
+  const currentMonthKey = $derived(
+    `${uiStore.selectedYear}-${String(uiStore.selectedMonth + 1).padStart(2, '0')}`
+  );
+
+  const monthHasGoal = $derived(
+    monthlyGoalsStore.hasGoal(currentMonthKey)
+  );
+
+  const suggestedGoalHours = $derived(
+    monthlyGoalsStore.calculateSuggestedGoal(
+      currentMonthKey,
+      preferencesStore.preferences.dailyTargetMinutes / 60
+    )
+  );
+
+  const currentMonthWorkdays = $derived(
+    getWorkdaysInMonth(uiStore.selectedYear, uiStore.selectedMonth + 1)
+  );
+
+  const monthLabel = $derived(() => {
+    const date = new Date(uiStore.selectedYear, uiStore.selectedMonth, 1);
+    return date.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  });
+
+  const monthProgress = $derived(
+    monthlyGoalsStore.calculateProgress(currentMonthKey, monthTotalMinutes)
+  );
+
+  // Show prompt when viewing month without goal (unless skipped)
+  $effect(() => {
+    if (
+      uiStore.viewMode === 'month' &&
+      !monthHasGoal &&
+      !monthlyGoalsStore.loading &&
+      !goalPromptSkipped.has(currentMonthKey)
+    ) {
+      showGoalPrompt = true;
+    } else {
+      showGoalPrompt = false;
+    }
+  });
+
+  async function handleGoalSave(targetHours: number) {
+    await monthlyGoalsStore.setGoal(currentMonthKey, targetHours);
+    showGoalPrompt = false;
+  }
+
+  function handleGoalSkip() {
+    goalPromptSkipped = new Set([...goalPromptSkipped, currentMonthKey]);
+    showGoalPrompt = false;
+  }
+
+  function handleGoalPromptClose() {
+    showGoalPrompt = false;
+  }
+
+  function handleGoalEdit() {
+    showGoalEditor = true;
+  }
+
+  function handleSetGoalFromProgress() {
+    showGoalPrompt = true;
+  }
+
+  async function handleGoalEditorSave(targetHours: number) {
+    await monthlyGoalsStore.setGoal(currentMonthKey, targetHours);
+    showGoalEditor = false;
+  }
+
+  async function handleGoalRemove() {
+    await monthlyGoalsStore.removeGoal(currentMonthKey);
+    showGoalEditor = false;
+  }
+
+  function handleGoalEditorClose() {
+    showGoalEditor = false;
   }
 
   function handleDayClick(date: string) {
@@ -290,15 +385,25 @@
   <Header subtitle="Track your work hours" onSettingsClick={() => showPreferences = true} {storageWarning}>
     {#snippet actions()}
       {#if beeforAvailable}
-        {#if uiStore.viewMode === 'day'}
-          <Button variant="solid" size="sm" onclick={handleBeeforFillDay}>
-            {beeforStatus || 'Fill Day'}
-          </Button>
-        {:else}
-          <Button variant="solid" size="sm" onclick={handleBeeforFillMonth}>
-            {beeforStatus || 'Fill Month'}
-          </Button>
-        {/if}
+        <div class="flex items-center gap-2">
+          {#if uiStore.viewMode === 'day'}
+            <Button variant="solid" size="sm" onclick={handleBeeforFillDay}>
+              {beeforStatus || 'Fill Day'}
+            </Button>
+          {:else}
+            <Button variant="solid" size="sm" onclick={handleBeeforFillMonth}>
+              {beeforStatus || 'Fill Month'}
+            </Button>
+          {/if}
+          <label class="flex items-center gap-1 text-xs text-gray11 cursor-pointer" title="Use generated times based on your work schedule settings for days without Clockinho data">
+            <input
+              type="checkbox"
+              bind:checked={useGeneratedTimes}
+              class="w-3 h-3"
+            />
+            Gen
+          </label>
+        </div>
       {/if}
       <Button variant="ghost" size="sm" onclick={handleImportClick}>
         Import
@@ -366,6 +471,13 @@
           onDayClick={handleDayClick}
         />
       </div>
+      <div class="mt-4">
+        <MonthlyGoalProgress
+          progress={monthProgress}
+          onEdit={handleGoalEdit}
+          onSetGoal={handleSetGoalFromProgress}
+        />
+      </div>
     {:else}
       <div class="mt-4">
         <DateSelector value={uiStore.selectedDate} onchange={handleDateChange} />
@@ -400,6 +512,30 @@
         </div>
       {/if}
     {/if}
+  {/if}
+
+  {#if showGoalPrompt}
+    <MonthlyGoalPrompt
+      monthKey={currentMonthKey}
+      monthLabel={monthLabel()}
+      suggestedHours={suggestedGoalHours}
+      workdays={currentMonthWorkdays}
+      dailyHours={preferencesStore.preferences.dailyTargetMinutes / 60}
+      onSave={handleGoalSave}
+      onSkip={handleGoalSkip}
+      onClose={handleGoalPromptClose}
+    />
+  {/if}
+
+  {#if showGoalEditor && monthProgress.goal}
+    <MonthlyGoalEditor
+      monthKey={currentMonthKey}
+      monthLabel={monthLabel()}
+      currentHours={monthProgress.goal.targetHours}
+      onSave={handleGoalEditorSave}
+      onRemove={handleGoalRemove}
+      onClose={handleGoalEditorClose}
+    />
   {/if}
 </main>
 

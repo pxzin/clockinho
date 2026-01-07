@@ -8,36 +8,49 @@
 
   let { dailyTargetMinutes, defaultBreakMinutes, onDailyTargetChange, onBreakChange }: Props = $props();
 
-  // Convert daily target to hours and minutes for display
-  let targetHours = $derived(Math.floor(dailyTargetMinutes / 60));
-  let targetMins = $derived(dailyTargetMinutes % 60);
+  // Local state for inputs to avoid conflicts during typing
+  let localTargetHours = $state(Math.floor(dailyTargetMinutes / 60));
+  let localTargetMins = $state(dailyTargetMinutes % 60);
+  let localBreakHours = $state(Math.floor(defaultBreakMinutes / 60));
+  let localBreakMins = $state(defaultBreakMinutes % 60);
 
-  // Convert break to hours and minutes for display
-  let breakHours = $derived(Math.floor(defaultBreakMinutes / 60));
-  let breakMins = $derived(defaultBreakMinutes % 60);
+  // Sync local state when props change (e.g., on initial load)
+  $effect(() => {
+    localTargetHours = Math.floor(dailyTargetMinutes / 60);
+    localTargetMins = dailyTargetMinutes % 60;
+  });
+
+  $effect(() => {
+    localBreakHours = Math.floor(defaultBreakMinutes / 60);
+    localBreakMins = defaultBreakMinutes % 60;
+  });
 
   function handleTargetHoursChange(e: Event) {
     const target = e.target as HTMLInputElement;
-    const newHours = parseInt(target.value) || 0;
-    onDailyTargetChange(Math.max(0, Math.min(24, newHours)) * 60 + targetMins);
+    const newHours = Math.max(0, Math.min(24, parseInt(target.value) || 0));
+    localTargetHours = newHours;
+    onDailyTargetChange(newHours * 60 + localTargetMins);
   }
 
   function handleTargetMinutesChange(e: Event) {
     const target = e.target as HTMLInputElement;
-    const newMinutes = parseInt(target.value) || 0;
-    onDailyTargetChange(targetHours * 60 + Math.max(0, Math.min(59, newMinutes)));
+    const newMinutes = Math.max(0, Math.min(59, parseInt(target.value) || 0));
+    localTargetMins = newMinutes;
+    onDailyTargetChange(localTargetHours * 60 + newMinutes);
   }
 
   function handleBreakHoursChange(e: Event) {
     const target = e.target as HTMLInputElement;
-    const newHours = parseInt(target.value) || 0;
-    onBreakChange(Math.max(0, Math.min(4, newHours)) * 60 + breakMins);
+    const newHours = Math.max(0, Math.min(4, parseInt(target.value) || 0));
+    localBreakHours = newHours;
+    onBreakChange(newHours * 60 + localBreakMins);
   }
 
   function handleBreakMinutesChange(e: Event) {
     const target = e.target as HTMLInputElement;
-    const newMinutes = parseInt(target.value) || 0;
-    onBreakChange(breakHours * 60 + Math.max(0, Math.min(59, newMinutes)));
+    const newMinutes = Math.max(0, Math.min(59, parseInt(target.value) || 0));
+    localBreakMins = newMinutes;
+    onBreakChange(localBreakHours * 60 + newMinutes);
   }
 </script>
 
@@ -52,7 +65,7 @@
           type="number"
           min="0"
           max="24"
-          value={targetHours}
+          value={localTargetHours}
           onchange={handleTargetHoursChange}
           class="w-16 px-2 py-1 text-sm bg-gray3 border border-gray6 rounded text-gray12 tabular-nums"
         />
@@ -65,7 +78,7 @@
           type="number"
           min="0"
           max="59"
-          value={targetMins}
+          value={localTargetMins}
           onchange={handleTargetMinutesChange}
           class="w-16 px-2 py-1 text-sm bg-gray3 border border-gray6 rounded text-gray12 tabular-nums"
         />
@@ -85,7 +98,7 @@
           type="number"
           min="0"
           max="4"
-          value={breakHours}
+          value={localBreakHours}
           onchange={handleBreakHoursChange}
           class="w-16 px-2 py-1 text-sm bg-gray3 border border-gray6 rounded text-gray12 tabular-nums"
         />
@@ -98,14 +111,14 @@
           type="number"
           min="0"
           max="59"
-          value={breakMins}
+          value={localBreakMins}
           onchange={handleBreakMinutesChange}
           class="w-16 px-2 py-1 text-sm bg-gray3 border border-gray6 rounded text-gray12 tabular-nums"
         />
         <span class="text-sm text-gray11">min</span>
       </div>
     </div>
-    <p class="text-xs text-gray11">Assumed break time when predicting clock-out (before first break)</p>
+    <p class="text-xs text-gray11">Lunch break duration used for predictions and auto-fill</p>
   </fieldset>
 </div>
 

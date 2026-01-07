@@ -5,6 +5,7 @@
   import ThemeSelector from './ThemeSelector.svelte';
   import AutoClockConfig from './AutoClockConfig.svelte';
   import DailyTargetConfig from './DailyTargetConfig.svelte';
+  import WorkScheduleConfig from './WorkScheduleConfig.svelte';
 
   interface Props {
     onClose: () => void;
@@ -31,6 +32,16 @@
 
   function handleBreakChange(minutes: number) {
     preferencesStore.updateDefaultBreak(minutes);
+  }
+
+  function handleWorkScheduleUpdate(values: {
+    startTime: string;
+    endTime: string;
+    randomnessMinutes: number;
+  }) {
+    preferencesStore.updateWorkStartTime(values.startTime);
+    preferencesStore.updateWorkEndTime(values.endTime);
+    preferencesStore.updateRandomnessThreshold(values.randomnessMinutes);
   }
 
   function applyTheme(theme: UserPreferences['theme']) {
@@ -61,6 +72,13 @@
       defaultBreakMinutes={preferencesStore.preferences.defaultBreakMinutes}
       onDailyTargetChange={handleDailyTargetChange}
       onBreakChange={handleBreakChange}
+    />
+
+    <WorkScheduleConfig
+      startTime={preferencesStore.preferences.workStartTime}
+      endTime={preferencesStore.preferences.workEndTime}
+      randomnessMinutes={preferencesStore.preferences.randomnessThresholdMinutes}
+      onUpdate={handleWorkScheduleUpdate}
     />
 
     <AutoClockConfig

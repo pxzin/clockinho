@@ -7,6 +7,7 @@ export interface BeeforFillResult {
   filled: number;
   skipped: number;
   total: number;
+  generated?: number;
   error?: string;
 }
 
@@ -34,8 +35,9 @@ export async function checkBeeforPage(): Promise<boolean> {
 /**
  * Trigger auto-fill for a specific day on the Beefor page
  * @param date - Date in YYYY-MM-DD format (ISO)
+ * @param useGeneratedTimes - If true, use generated times from preferences instead of Clockinho data
  */
-export async function triggerAutoFillDay(date: string): Promise<BeeforFillResult> {
+export async function triggerAutoFillDay(date: string, useGeneratedTimes = false): Promise<BeeforFillResult> {
   if (typeof chrome === 'undefined' || !chrome.tabs) {
     return { filled: 0, skipped: 0, total: 0, error: 'Not running as extension' };
   }
@@ -52,7 +54,8 @@ export async function triggerAutoFillDay(date: string): Promise<BeeforFillResult
 
     const response = await chrome.tabs.sendMessage(tab.id, {
       action: 'beefor-autofill-day',
-      date: beeforDate
+      date: beeforDate,
+      useGeneratedTimes
     });
 
     if (response?.error) {
@@ -78,8 +81,9 @@ export async function triggerAutoFillDay(date: string): Promise<BeeforFillResult
  * Trigger auto-fill for an entire month on the Beefor page
  * @param year - Year (e.g., 2025)
  * @param month - Month (0-indexed, 0 = January, 11 = December)
+ * @param useGeneratedTimes - If true, use generated times from preferences for days without Clockinho data
  */
-export async function triggerAutoFillMonth(year: number, month: number): Promise<BeeforFillResult> {
+export async function triggerAutoFillMonth(year: number, month: number, useGeneratedTimes = false): Promise<BeeforFillResult> {
   if (typeof chrome === 'undefined' || !chrome.tabs) {
     return { filled: 0, skipped: 0, total: 0, error: 'Not running as extension' };
   }
@@ -94,7 +98,8 @@ export async function triggerAutoFillMonth(year: number, month: number): Promise
     const response = await chrome.tabs.sendMessage(tab.id, {
       action: 'beefor-autofill-month',
       year,
-      month: month + 1
+      month: month + 1,
+      useGeneratedTimes
     });
 
     if (response?.error) {
@@ -104,7 +109,8 @@ export async function triggerAutoFillMonth(year: number, month: number): Promise
     return {
       filled: response?.filled ?? 0,
       skipped: response?.skipped ?? 0,
-      total: response?.total ?? 0
+      total: response?.total ?? 0,
+      generated: response?.generated ?? 0
     };
   } catch (err) {
     return {

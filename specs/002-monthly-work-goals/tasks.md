@@ -24,11 +24,11 @@
 
 **Purpose**: Preparação de tipos e defaults para a feature
 
-- [ ] T001 [P] Extend UserPreferences interface with workStartTime, workEndTime, randomnessThresholdMinutes in src/lib/types/index.ts
-- [ ] T002 [P] Add MonthlyGoal interface in src/lib/types/index.ts
-- [ ] T003 [P] Add MonthlyGoalProgress interface in src/lib/types/index.ts
-- [ ] T004 Update defaultPreferences with new fields (workStartTime: '09:00', workEndTime: '18:00', randomnessThresholdMinutes: 30) in src/lib/types/index.ts
-- [ ] T005 [P] Export new components from src/lib/components/index.ts
+- [x] T001 [P] Extend UserPreferences interface with workStartTime, workEndTime, randomnessThresholdMinutes in src/lib/types/index.ts
+- [x] T002 [P] Add MonthlyGoal interface in src/lib/types/index.ts
+- [x] T003 [P] Add MonthlyGoalProgress interface in src/lib/types/index.ts
+- [x] T004 Update defaultPreferences with new fields (workStartTime: '09:00', workEndTime: '18:00', randomnessThresholdMinutes: 30) in src/lib/types/index.ts
+- [x] T005 [P] Export new components from src/lib/components/index.ts
 
 ---
 
@@ -38,14 +38,14 @@
 
 **⚠️ CRITICAL**: Nenhuma user story pode começar até esta fase estar completa
 
-- [ ] T006 [P] Add isValidTimeFormat(time: string) function in src/lib/services/timeCalculations.ts
-- [ ] T007 [P] Add compareTime(time1, time2) function in src/lib/services/timeCalculations.ts
-- [ ] T008 [P] Add getWorkdaysInMonth(year, month) function in src/lib/services/timeCalculations.ts
-- [ ] T009 [P] Add applyRandomOffset(baseTime, maxOffsetMinutes, direction) function in src/lib/services/timeCalculations.ts
-- [ ] T010 [P] Unit test for isValidTimeFormat in tests/unit/services/timeCalculations.test.ts
-- [ ] T011 [P] Unit test for compareTime in tests/unit/services/timeCalculations.test.ts
-- [ ] T012 [P] Unit test for getWorkdaysInMonth in tests/unit/services/timeCalculations.test.ts
-- [ ] T013 [P] Unit test for applyRandomOffset in tests/unit/services/timeCalculations.test.ts
+- [x] T006 [P] Add isValidTimeFormat(time: string) function in src/lib/services/timeCalculations.ts
+- [x] T007 [P] Add compareTime(time1, time2) function in src/lib/services/timeCalculations.ts
+- [x] T008 [P] Add getWorkdaysInMonth(year, month) function in src/lib/services/timeCalculations.ts
+- [x] T009 [P] Add applyRandomOffset(baseTime, maxOffsetMinutes, direction) function in src/lib/services/timeCalculations.ts
+- [x] T010 [P] Unit test for isValidTimeFormat in tests/unit/services/timeCalculations.test.ts
+- [x] T011 [P] Unit test for compareTime in tests/unit/services/timeCalculations.test.ts
+- [x] T012 [P] Unit test for getWorkdaysInMonth in tests/unit/services/timeCalculations.test.ts
+- [x] T013 [P] Unit test for applyRandomOffset in tests/unit/services/timeCalculations.test.ts
 
 **Checkpoint**: Foundation ready - user story implementation can now begin
 
@@ -59,21 +59,21 @@
 
 ### Tests for User Story 1
 
-- [ ] T014 [P] [US1] Unit test for updateWorkStartTime in tests/unit/stores/preferences.test.ts
-- [ ] T015 [P] [US1] Unit test for updateWorkEndTime in tests/unit/stores/preferences.test.ts
-- [ ] T016 [P] [US1] Unit test for updateRandomnessThreshold in tests/unit/stores/preferences.test.ts
-- [ ] T017 [P] [US1] Unit test for validation (end > start, range 0-60) in tests/unit/stores/preferences.test.ts
+- [x] T014 [P] [US1] Unit test for updateWorkStartTime in tests/unit/stores/preferences.test.ts
+- [x] T015 [P] [US1] Unit test for updateWorkEndTime in tests/unit/stores/preferences.test.ts
+- [x] T016 [P] [US1] Unit test for updateRandomnessThreshold in tests/unit/stores/preferences.test.ts
+- [x] T017 [P] [US1] Unit test for validation (end > start, range 0-60) in tests/unit/stores/preferences.test.ts
 
 ### Implementation for User Story 1
 
-- [ ] T018 [US1] Add updateWorkStartTime(time: string) method to preferencesStore in src/lib/stores/preferences.svelte.ts
-- [ ] T019 [US1] Add updateWorkEndTime(time: string) method with validation (must be > startTime) in src/lib/stores/preferences.svelte.ts
-- [ ] T020 [US1] Add updateRandomnessThreshold(minutes: number) method with validation (0-60) in src/lib/stores/preferences.svelte.ts
-- [ ] T021 [P] [US1] Create WorkScheduleConfig.svelte component in src/lib/components/WorkScheduleConfig.svelte
-- [ ] T022 [US1] Implement time inputs (start/end) with validation feedback in WorkScheduleConfig.svelte
-- [ ] T023 [US1] Implement randomness slider/input (0-60 min) in WorkScheduleConfig.svelte
-- [ ] T024 [US1] Implement preview of entry/exit time ranges in WorkScheduleConfig.svelte
-- [ ] T025 [US1] Integrate WorkScheduleConfig in PreferencesPage.svelte in src/lib/components/PreferencesPage.svelte
+- [x] T018 [US1] Add updateWorkStartTime(time: string) method to preferencesStore in src/lib/stores/preferences.svelte.ts
+- [x] T019 [US1] Add updateWorkEndTime(time: string) method with validation (must be > startTime) in src/lib/stores/preferences.svelte.ts
+- [x] T020 [US1] Add updateRandomnessThreshold(minutes: number) method with validation (0-60) in src/lib/stores/preferences.svelte.ts
+- [x] T021 [P] [US1] Create WorkScheduleConfig.svelte component in src/lib/components/WorkScheduleConfig.svelte
+- [x] T022 [US1] Implement time inputs (start/end) with validation feedback in WorkScheduleConfig.svelte
+- [x] T023 [US1] Implement randomness slider/input (0-60 min) in WorkScheduleConfig.svelte
+- [x] T024 [US1] Implement preview of entry/exit time ranges in WorkScheduleConfig.svelte
+- [x] T025 [US1] Integrate WorkScheduleConfig in PreferencesPage.svelte in src/lib/components/PreferencesPage.svelte
 
 **Checkpoint**: User Story 1 completa - configurações de jornada funcionais e persistentes
 
@@ -87,23 +87,23 @@
 
 ### Tests for User Story 2
 
-- [ ] T026 [P] [US2] Unit test for monthlyGoalsStore.load() in tests/unit/stores/monthlyGoals.test.ts
-- [ ] T027 [P] [US2] Unit test for monthlyGoalsStore.setGoal() in tests/unit/stores/monthlyGoals.test.ts
-- [ ] T028 [P] [US2] Unit test for monthlyGoalsStore.hasGoal() in tests/unit/stores/monthlyGoals.test.ts
-- [ ] T029 [P] [US2] Unit test for monthlyGoalsStore.calculateSuggestedGoal() in tests/unit/stores/monthlyGoals.test.ts
+- [x] T026 [P] [US2] Unit test for monthlyGoalsStore.load() in tests/unit/stores/monthlyGoals.test.ts
+- [x] T027 [P] [US2] Unit test for monthlyGoalsStore.setGoal() in tests/unit/stores/monthlyGoals.test.ts
+- [x] T028 [P] [US2] Unit test for monthlyGoalsStore.hasGoal() in tests/unit/stores/monthlyGoals.test.ts
+- [x] T029 [P] [US2] Unit test for monthlyGoalsStore.calculateSuggestedGoal() in tests/unit/stores/monthlyGoals.test.ts
 
 ### Implementation for User Story 2
 
-- [ ] T030 [P] [US2] Create monthlyGoalsStore with Svelte 5 runes pattern in src/lib/stores/monthlyGoals.svelte.ts
-- [ ] T031 [US2] Implement load() method reading from chrome.storage.local / localStorage in monthlyGoalsStore
-- [ ] T032 [US2] Implement setGoal(monthKey, targetHours) with validation and persistence in monthlyGoalsStore
-- [ ] T033 [US2] Implement hasGoal(monthKey) and getGoal(monthKey) methods in monthlyGoalsStore
-- [ ] T034 [US2] Implement calculateSuggestedGoal(monthKey, dailyHours) using getWorkdaysInMonth in monthlyGoalsStore
-- [ ] T035 [P] [US2] Create MonthlyGoalPrompt.svelte component in src/lib/components/MonthlyGoalPrompt.svelte
-- [ ] T036 [US2] Implement modal overlay with numeric input pre-filled with suggested value in MonthlyGoalPrompt.svelte
-- [ ] T037 [US2] Implement Save/Skip/Close callbacks in MonthlyGoalPrompt.svelte
-- [ ] T038 [US2] Integrate MonthlyGoalPrompt in +page.svelte (show when month has no goal) in src/routes/+page.svelte
-- [ ] T039 [US2] Load monthlyGoalsStore on app initialization in +page.svelte
+- [x] T030 [P] [US2] Create monthlyGoalsStore with Svelte 5 runes pattern in src/lib/stores/monthlyGoals.svelte.ts
+- [x] T031 [US2] Implement load() method reading from chrome.storage.local / localStorage in monthlyGoalsStore
+- [x] T032 [US2] Implement setGoal(monthKey, targetHours) with validation and persistence in monthlyGoalsStore
+- [x] T033 [US2] Implement hasGoal(monthKey) and getGoal(monthKey) methods in monthlyGoalsStore
+- [x] T034 [US2] Implement calculateSuggestedGoal(monthKey, dailyHours) using getWorkdaysInMonth in monthlyGoalsStore
+- [x] T035 [P] [US2] Create MonthlyGoalPrompt.svelte component in src/lib/components/MonthlyGoalPrompt.svelte
+- [x] T036 [US2] Implement modal overlay with numeric input pre-filled with suggested value in MonthlyGoalPrompt.svelte
+- [x] T037 [US2] Implement Save/Skip/Close callbacks in MonthlyGoalPrompt.svelte
+- [x] T038 [US2] Integrate MonthlyGoalPrompt in +page.svelte (show when month has no goal) in src/routes/+page.svelte
+- [x] T039 [US2] Load monthlyGoalsStore on app initialization in +page.svelte
 
 **Checkpoint**: User Story 2 completa - usuário pode definir metas mensais via prompt
 
@@ -117,18 +117,18 @@
 
 ### Tests for User Story 3
 
-- [ ] T040 [P] [US3] Unit test for monthlyGoalsStore.calculateProgress() in tests/unit/stores/monthlyGoals.test.ts
-- [ ] T041 [P] [US3] Unit test for progress status calculation (pending, achieved, exceeded) in tests/unit/stores/monthlyGoals.test.ts
+- [x] T040 [P] [US3] Unit test for monthlyGoalsStore.calculateProgress() in tests/unit/stores/monthlyGoals.test.ts
+- [x] T041 [P] [US3] Unit test for progress status calculation (pending, achieved, exceeded) in tests/unit/stores/monthlyGoals.test.ts
 
 ### Implementation for User Story 3
 
-- [ ] T042 [US3] Implement calculateProgress(monthKey, workedMinutes) returning MonthlyGoalProgress in monthlyGoalsStore
-- [ ] T043 [P] [US3] Create MonthlyGoalProgress.svelte component in src/lib/components/MonthlyGoalProgress.svelte
-- [ ] T044 [US3] Implement progress bar with percentage visualization in MonthlyGoalProgress.svelte
-- [ ] T045 [US3] Implement status colors (pending: blue, achieved: green, exceeded: green highlight) in MonthlyGoalProgress.svelte
-- [ ] T046 [US3] Implement difference display (faltam Xh / +Xh extra) in MonthlyGoalProgress.svelte
-- [ ] T047 [US3] Implement "no goal" state with "Definir meta" button in MonthlyGoalProgress.svelte
-- [ ] T048 [US3] Integrate MonthlyGoalProgress in +page.svelte monthly summary section in src/routes/+page.svelte
+- [x] T042 [US3] Implement calculateProgress(monthKey, workedMinutes) returning MonthlyGoalProgress in monthlyGoalsStore
+- [x] T043 [P] [US3] Create MonthlyGoalProgress.svelte component in src/lib/components/MonthlyGoalProgress.svelte
+- [x] T044 [US3] Implement progress bar with percentage visualization in MonthlyGoalProgress.svelte
+- [x] T045 [US3] Implement status colors (pending: blue, achieved: green, exceeded: green highlight) in MonthlyGoalProgress.svelte
+- [x] T046 [US3] Implement difference display (faltam Xh / +Xh extra) in MonthlyGoalProgress.svelte
+- [x] T047 [US3] Implement "no goal" state with "Definir meta" button in MonthlyGoalProgress.svelte
+- [x] T048 [US3] Integrate MonthlyGoalProgress in +page.svelte monthly summary section in src/routes/+page.svelte
 
 **Checkpoint**: User Story 3 completa - progresso visível junto ao saldo mensal
 
@@ -142,16 +142,16 @@
 
 ### Tests for User Story 4
 
-- [ ] T049 [P] [US4] Unit test for monthlyGoalsStore.removeGoal() in tests/unit/stores/monthlyGoals.test.ts
+- [x] T049 [P] [US4] Unit test for monthlyGoalsStore.removeGoal() in tests/unit/stores/monthlyGoals.test.ts
 
 ### Implementation for User Story 4
 
-- [ ] T050 [US4] Implement removeGoal(monthKey) method in monthlyGoalsStore in src/lib/stores/monthlyGoals.svelte.ts
-- [ ] T051 [P] [US4] Create MonthlyGoalEditor.svelte component in src/lib/components/MonthlyGoalEditor.svelte
-- [ ] T052 [US4] Implement edit modal with current value pre-filled in MonthlyGoalEditor.svelte
-- [ ] T053 [US4] Implement Save/Remove/Close callbacks with confirmation for remove in MonthlyGoalEditor.svelte
-- [ ] T054 [US4] Add edit button to MonthlyGoalProgress.svelte that opens MonthlyGoalEditor
-- [ ] T055 [US4] Wire up edit/remove actions to monthlyGoalsStore in +page.svelte
+- [x] T050 [US4] Implement removeGoal(monthKey) method in monthlyGoalsStore in src/lib/stores/monthlyGoals.svelte.ts
+- [x] T051 [P] [US4] Create MonthlyGoalEditor.svelte component in src/lib/components/MonthlyGoalEditor.svelte
+- [x] T052 [US4] Implement edit modal with current value pre-filled in MonthlyGoalEditor.svelte
+- [x] T053 [US4] Implement Save/Remove/Close callbacks with confirmation for remove in MonthlyGoalEditor.svelte
+- [x] T054 [US4] Add edit button to MonthlyGoalProgress.svelte that opens MonthlyGoalEditor
+- [x] T055 [US4] Wire up edit/remove actions to monthlyGoalsStore in +page.svelte
 
 **Checkpoint**: User Story 4 completa - usuário pode editar e remover metas
 
@@ -165,12 +165,12 @@
 
 ### Implementation for User Story 5
 
-- [ ] T056 [US5] Read preferences (workStartTime, workEndTime, randomnessThresholdMinutes, defaultBreakMinutes) in static/content-beefor.js
-- [ ] T057 [US5] Generate entry time using applyRandomOffset with 'before' direction in content-beefor.js
-- [ ] T058 [US5] Generate exit time using applyRandomOffset with 'after' direction in content-beefor.js
-- [ ] T059 [US5] Calculate lunch break times based on defaultBreakMinutes in content-beefor.js
-- [ ] T060 [US5] Update fillAndSave function to use generated times instead of hardcoded values in content-beefor.js
-- [ ] T061 [US5] Ensure randomness is applied per-day (not same times every day) in content-beefor.js
+- [x] T056 [US5] Read preferences (workStartTime, workEndTime, randomnessThresholdMinutes, defaultBreakMinutes) in static/content-beefor.js
+- [x] T057 [US5] Generate entry time using applyRandomOffset with 'before' direction in content-beefor.js
+- [x] T058 [US5] Generate exit time using applyRandomOffset with 'after' direction in content-beefor.js
+- [x] T059 [US5] Calculate lunch break times based on defaultBreakMinutes in content-beefor.js
+- [x] T060 [US5] Update fillAndSave function to use generated times instead of hardcoded values in content-beefor.js
+- [x] T061 [US5] Ensure randomness is applied per-day (not same times every day) in content-beefor.js
 
 **Checkpoint**: User Story 5 completa - auto-fill gera horários realistas baseados em configs
 
@@ -180,12 +180,14 @@
 
 **Purpose**: Melhorias que afetam múltiplas user stories
 
-- [ ] T062 [P] Verify all components exported in src/lib/components/index.ts
-- [ ] T063 Run pnpm lint:fix to ensure code style compliance
-- [ ] T064 Run pnpm check to verify TypeScript types
-- [ ] T065 Run pnpm test:run to verify all tests pass
-- [ ] T066 Run pnpm build to verify production build works
-- [ ] T067 Manual testing following quickstart.md verification checklist
+- [x] T062 [P] Verify all components exported in src/lib/components/index.ts
+- [x] T063 Run pnpm lint:fix to ensure code style compliance
+- [x] T064 Run pnpm check to verify TypeScript types
+- [x] T065 Run pnpm test:run to verify all tests pass
+- [x] T066 Run pnpm build to verify production build works
+- [x] T067 Manual testing following quickstart.md verification checklist
+- [x] T068 Fix: Add useGeneratedTimes parameter to beefor service functions
+- [x] T069 Fix: Add "Gen" checkbox UI option to enable generated times for Beefor fill
 
 ---
 

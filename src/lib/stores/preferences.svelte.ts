@@ -1,4 +1,5 @@
 import { type UserPreferences, defaultPreferences } from '$lib/types';
+import { isValidTimeFormat, compareTime } from '$lib/services/timeCalculations';
 
 const PREFS_KEY = 'clockinho_preferences';
 
@@ -13,13 +14,16 @@ function createPreferencesStore() {
   async function load(): Promise<void> {
     loading = true;
     try {
+      let loaded: Partial<UserPreferences> | null = null;
       if (isExtensionContext()) {
         const result = await chrome.storage.local.get(PREFS_KEY);
-        preferences = result[PREFS_KEY] || defaultPreferences;
+        loaded = result[PREFS_KEY] || null;
       } else {
         const data = localStorage.getItem(PREFS_KEY);
-        preferences = data ? JSON.parse(data) : defaultPreferences;
+        loaded = data ? JSON.parse(data) : null;
       }
+      // Merge with defaults to ensure new fields exist
+      preferences = loaded ? { ...defaultPreferences, ...loaded } : defaultPreferences;
     } catch {
       preferences = defaultPreferences;
     }
@@ -55,6 +59,30 @@ function createPreferencesStore() {
     await save({ ...preferences, defaultBreakMinutes: minutes });
   }
 
+  async function updateWorkStartTime(time: string): Promise<void> {
+    if (!isValidTimeFormat(time)) {
+      throw new Error(`Invalid time format: ${time}. Expected HH:MM.`);
+    }
+    await save({ ...preferences, workStartTime: time });
+  }
+
+  async function updateWorkEndTime(time: string): Promise<void> {
+    if (!isValidTimeFormat(time)) {
+      throw new Error(`Invalid time format: ${time}. Expected HH:MM.`);
+    }
+    if (compareTime(time, preferences.workStartTime) <= 0) {
+      throw new Error(`End time (${time}) must be after start time (${preferences.workStartTime}).`);
+    }
+    await save({ ...preferences, workEndTime: time });
+  }
+
+  async function updateRandomnessThreshold(minutes: number): Promise<void> {
+    if (minutes < 0 || minutes > 60) {
+      throw new Error(`Randomness threshold must be between 0 and 60 minutes. Got: ${minutes}`);
+    }
+    await save({ ...preferences, randomnessThresholdMinutes: minutes });
+  }
+
   return {
     get preferences() { return preferences; },
     get loading() { return loading; },
@@ -64,7 +92,10 @@ function createPreferencesStore() {
     updateAutoClockIn,
     updateAutoClockOut,
     updateDailyTarget,
-    updateDefaultBreak
+    updateDefaultBreak,
+    updateWorkStartTime,
+    updateWorkEndTime,
+    updateRandomnessThreshold
   };
 }
 

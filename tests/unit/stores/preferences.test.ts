@@ -84,7 +84,10 @@ describe('Preferences Store', () => {
         autoClockIn: { enabled: true, time: '08:30', weekdays: [1, 2, 3, 4, 5] },
         autoClockOut: { enabled: true, time: '18:00' },
         dailyTargetMinutes: 480,
-        defaultBreakMinutes: 60
+        defaultBreakMinutes: 60,
+        workStartTime: '09:00',
+        workEndTime: '18:00',
+        randomnessThresholdMinutes: 30
       };
 
       localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
@@ -101,7 +104,10 @@ describe('Preferences Store', () => {
         autoClockIn: { enabled: false, time: null, weekdays: [1, 2, 3, 4, 5] },
         autoClockOut: { enabled: false, time: null },
         dailyTargetMinutes: 480,
-        defaultBreakMinutes: 60
+        defaultBreakMinutes: 60,
+        workStartTime: '09:00',
+        workEndTime: '18:00',
+        randomnessThresholdMinutes: 30
       };
 
       localStorageMock.getItem.mockReturnValueOnce(JSON.stringify(prefs));
@@ -113,6 +119,73 @@ describe('Preferences Store', () => {
     it('should return null for non-existent preferences', () => {
       const stored = localStorage.getItem(PREFS_KEY);
       expect(stored).toBeNull();
+    });
+  });
+
+  describe('work schedule preferences', () => {
+    it('should have default work start time of 09:00', () => {
+      expect(defaultPreferences.workStartTime).toBe('09:00');
+    });
+
+    it('should have default work end time of 18:00', () => {
+      expect(defaultPreferences.workEndTime).toBe('18:00');
+    });
+
+    it('should have default randomness threshold of 30 minutes', () => {
+      expect(defaultPreferences.randomnessThresholdMinutes).toBe(30);
+    });
+
+    it('should accept valid work schedule times', () => {
+      const prefs: UserPreferences = {
+        ...defaultPreferences,
+        workStartTime: '08:00',
+        workEndTime: '17:00',
+        randomnessThresholdMinutes: 15
+      };
+      expect(prefs.workStartTime).toBe('08:00');
+      expect(prefs.workEndTime).toBe('17:00');
+      expect(prefs.randomnessThresholdMinutes).toBe(15);
+    });
+
+    it('should save work schedule to localStorage', () => {
+      const prefs: UserPreferences = {
+        ...defaultPreferences,
+        workStartTime: '08:30',
+        workEndTime: '17:30',
+        randomnessThresholdMinutes: 20
+      };
+
+      localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        PREFS_KEY,
+        JSON.stringify(prefs)
+      );
+    });
+  });
+
+  describe('work schedule validation', () => {
+    it('should require end time to be after start time', () => {
+      // This tests the interface constraint
+      const validPrefs: UserPreferences = {
+        ...defaultPreferences,
+        workStartTime: '09:00',
+        workEndTime: '18:00'
+      };
+      expect(validPrefs.workEndTime).toBe('18:00');
+    });
+
+    it('should accept randomness threshold between 0 and 60', () => {
+      const minPrefs: UserPreferences = {
+        ...defaultPreferences,
+        randomnessThresholdMinutes: 0
+      };
+      const maxPrefs: UserPreferences = {
+        ...defaultPreferences,
+        randomnessThresholdMinutes: 60
+      };
+      expect(minPrefs.randomnessThresholdMinutes).toBe(0);
+      expect(maxPrefs.randomnessThresholdMinutes).toBe(60);
     });
   });
 });

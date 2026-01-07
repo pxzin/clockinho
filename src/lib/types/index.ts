@@ -140,6 +140,45 @@ export interface UserPreferences {
   dailyTargetMinutes: number;
   /** Default break duration in minutes when no break entry exists (default: 60 = 1 hour) */
   defaultBreakMinutes: number;
+  /** Work schedule start time in HH:MM format (default: "09:00") */
+  workStartTime: string;
+  /** Work schedule end time in HH:MM format (default: "18:00") */
+  workEndTime: string;
+  /** Maximum randomness offset in minutes for auto-fill (default: 30) */
+  randomnessThresholdMinutes: number;
+}
+
+/**
+ * Monthly goal for tracking target work hours.
+ */
+export interface MonthlyGoal {
+  /** Unique identifier in "YYYY-MM" format (e.g., "2026-01") */
+  monthKey: string;
+  /** Target hours for the month (can be decimal, e.g., 160.5) */
+  targetHours: number;
+  /** ISO 8601 UTC timestamp when goal was created */
+  createdAt: string;
+  /** ISO 8601 UTC timestamp when goal was last updated */
+  updatedAt: string;
+}
+
+/**
+ * Computed progress towards a monthly goal.
+ * Not stored - calculated at runtime.
+ */
+export interface MonthlyGoalProgress {
+  /** Reference to the month in "YYYY-MM" format */
+  monthKey: string;
+  /** Goal for this month (null if not set) */
+  goal: MonthlyGoal | null;
+  /** Total hours worked in the month */
+  workedHours: number;
+  /** Difference: workedHours - targetHours (positive = exceeded) */
+  differenceHours: number;
+  /** Progress status */
+  status: 'no_goal' | 'pending' | 'achieved' | 'exceeded';
+  /** Completion percentage (0-100+) */
+  percentComplete: number;
 }
 
 /**
@@ -150,5 +189,8 @@ export const defaultPreferences: UserPreferences = {
   autoClockIn: { enabled: false, time: null, weekdays: [1, 2, 3, 4, 5] },
   autoClockOut: { enabled: false, time: null },
   dailyTargetMinutes: 480, // 8 hours
-  defaultBreakMinutes: 60 // 1 hour
+  defaultBreakMinutes: 60, // 1 hour
+  workStartTime: '09:00',
+  workEndTime: '18:00',
+  randomnessThresholdMinutes: 30
 };
