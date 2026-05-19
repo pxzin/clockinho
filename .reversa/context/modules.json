@@ -1,0 +1,260 @@
+{
+  "generated_at": "2026-05-19T14:00:00Z",
+  "modules": [
+    {
+      "name": "time-tracking",
+      "path": "src/lib/stores/entries.svelte.ts + src/lib/services/storage.ts + src/lib/services/timeCalculations.ts",
+      "purpose": "Core clock-in/out functionality, entry CRUD, time calculations, and storage abstraction",
+      "primary_files": [
+        "src/lib/stores/entries.svelte.ts",
+        "src/lib/services/storage.ts",
+        "src/lib/services/timeCalculations.ts",
+        "src/lib/components/ClockInButton.svelte",
+        "src/lib/components/DayEntries.svelte",
+        "src/lib/components/EntryForm.svelte",
+        "src/lib/components/DateSelector.svelte",
+        "src/lib/components/Clock.svelte"
+      ],
+      "functions": [
+        { "name": "clockIn", "file": "src/lib/stores/entries.svelte.ts", "params": [], "returns": "Promise<TimeEntry>", "confidence": "confirmed" },
+        { "name": "clockOut", "file": "src/lib/stores/entries.svelte.ts", "params": [], "returns": "Promise<TimeEntry | null>", "confidence": "confirmed" },
+        { "name": "createEntry", "file": "src/lib/stores/entries.svelte.ts", "params": ["startTime: string", "endTime: string | null", "status?: TimeEntry['status']"], "returns": "Promise<TimeEntry>", "confidence": "confirmed" },
+        { "name": "updateEntry", "file": "src/lib/stores/entries.svelte.ts", "params": ["id: string", "updates: Partial<TimeEntry>"], "returns": "Promise<TimeEntry>", "confidence": "confirmed" },
+        { "name": "deleteEntry", "file": "src/lib/stores/entries.svelte.ts", "params": ["id: string"], "returns": "Promise<void>", "confidence": "confirmed" },
+        { "name": "entriesOverlap", "file": "src/lib/services/storage.ts", "params": ["a: TimeEntry", "b: TimeEntry"], "returns": "boolean", "confidence": "confirmed" },
+        { "name": "calculateDuration", "file": "src/lib/services/timeCalculations.ts", "params": ["entry: TimeEntry"], "returns": "number (minutes)", "confidence": "confirmed" },
+        { "name": "calculateElapsed", "file": "src/lib/services/timeCalculations.ts", "params": ["entry: TimeEntry"], "returns": "number (milliseconds)", "confidence": "confirmed" },
+        { "name": "formatDuration", "file": "src/lib/services/timeCalculations.ts", "params": ["minutes: number"], "returns": "string (HH:MM)", "confidence": "confirmed" },
+        { "name": "formatElapsed", "file": "src/lib/services/timeCalculations.ts", "params": ["ms: number"], "returns": "string (HH:MM:SS)", "confidence": "confirmed" },
+        { "name": "calculateTotalMinutes", "file": "src/lib/services/timeCalculations.ts", "params": ["entries: TimeEntry[]"], "returns": "number", "confidence": "confirmed" },
+        { "name": "hasOverlap", "file": "src/lib/services/timeCalculations.ts", "params": ["start1, end1, start2, end2"], "returns": "boolean", "confidence": "confirmed" },
+        { "name": "applyRandomOffset", "file": "src/lib/services/timeCalculations.ts", "params": ["baseTime: string", "maxOffsetMinutes: number", "direction: 'before' | 'after'"], "returns": "string (HH:MM)", "confidence": "confirmed" },
+        { "name": "getWorkdaysInMonth", "file": "src/lib/services/timeCalculations.ts", "params": ["year: number", "month: number (1-indexed)"], "returns": "number", "confidence": "confirmed" },
+        { "name": "calculatePredictedClockOut", "file": "src/lib/components/ClockInButton.svelte", "params": ["activeEntry, completedMinutes, targetMinutes, breakMinutes, hasCompletedEntries"], "returns": "string | null (HH:MM)", "confidence": "confirmed" },
+        { "name": "getStorageQuota", "file": "src/lib/services/storage.ts", "params": [], "returns": "Promise<{ usedBytes, quotaBytes, percentage, warning }>", "confidence": "confirmed" }
+      ],
+      "entities": [
+        {
+          "name": "TimeEntry",
+          "fields": [
+            { "name": "id", "type": "string", "required": true },
+            { "name": "startTime", "type": "string (ISO 8601)", "required": true },
+            { "name": "endTime", "type": "string | null", "required": true },
+            { "name": "status", "type": "'complete' | 'incomplete' | 'active'", "required": true },
+            { "name": "createdAt", "type": "string (ISO 8601)", "required": true },
+            { "name": "updatedAt", "type": "string (ISO 8601)", "required": true }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "DailyRecord",
+          "fields": [
+            { "name": "date", "type": "string (YYYY-MM-DD)", "required": true },
+            { "name": "entries", "type": "TimeEntry[]", "required": true },
+            { "name": "totalMinutes", "type": "number", "required": true },
+            { "name": "hasIncomplete", "type": "boolean", "required": true },
+            { "name": "hasActive", "type": "boolean", "required": true }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "StorageSchema",
+          "fields": [
+            { "name": "entries", "type": "TimeEntry[]", "required": true },
+            { "name": "preferences", "type": "UserPreferences", "required": false },
+            { "name": "version", "type": "number", "required": true },
+            { "name": "exportedAt", "type": "string", "required": false }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        { "description": "Only one active entry may exist at any time", "location": "src/lib/services/storage.ts:109-116", "confidence": "confirmed" },
+        { "description": "Entries must not overlap in time range", "location": "src/lib/services/storage.ts:127-131", "confidence": "confirmed" },
+        { "description": "Active entries auto-close after 9 hours as incomplete", "location": "static/background.js:27-37", "confidence": "confirmed" },
+        { "description": "Total minutes excludes active entries", "location": "src/lib/services/timeCalculations.ts:46", "confidence": "confirmed" },
+        { "description": "Break added to clock-out prediction only on first entry of day", "location": "src/lib/components/ClockInButton.svelte:42", "confidence": "confirmed" }
+      ],
+      "dependencies": ["monthly-goals", "user-preferences"],
+      "algorithms": ["overlap-detection", "predicted-clock-out", "day-level-merge-import", "random-offset"],
+      "complexity": "high"
+    },
+    {
+      "name": "monthly-goals",
+      "path": "src/lib/stores/monthlyGoals.svelte.ts",
+      "purpose": "Monthly work hour goal setting, progress tracking, and suggested goal calculation",
+      "primary_files": [
+        "src/lib/stores/monthlyGoals.svelte.ts",
+        "src/lib/components/MonthlyGoalEditor.svelte",
+        "src/lib/components/MonthlyGoalProgress.svelte",
+        "src/lib/components/MonthlyGoalPrompt.svelte",
+        "src/lib/components/MonthCalendar.svelte",
+        "src/lib/components/MonthSelector.svelte"
+      ],
+      "functions": [
+        { "name": "setGoal", "file": "src/lib/stores/monthlyGoals.svelte.ts", "params": ["monthKey: string", "targetHours: number"], "returns": "Promise<void>", "confidence": "confirmed" },
+        { "name": "removeGoal", "file": "src/lib/stores/monthlyGoals.svelte.ts", "params": ["monthKey: string"], "returns": "Promise<void>", "confidence": "confirmed" },
+        { "name": "calculateSuggestedGoal", "file": "src/lib/stores/monthlyGoals.svelte.ts", "params": ["monthKey: string", "dailyHours: number"], "returns": "number", "confidence": "confirmed" },
+        { "name": "calculateProgress", "file": "src/lib/stores/monthlyGoals.svelte.ts", "params": ["monthKey: string", "workedMinutes: number"], "returns": "MonthlyGoalProgress", "confidence": "confirmed" },
+        { "name": "getDaysWithData", "file": "src/lib/services/timeCalculations.ts", "params": ["entries, year, month"], "returns": "Set<number>", "confidence": "confirmed" }
+      ],
+      "entities": [
+        {
+          "name": "MonthlyGoal",
+          "fields": [
+            { "name": "monthKey", "type": "string (YYYY-MM)", "required": true },
+            { "name": "targetHours", "type": "number", "required": true },
+            { "name": "createdAt", "type": "string (ISO 8601)", "required": true },
+            { "name": "updatedAt", "type": "string (ISO 8601)", "required": true }
+          ],
+          "confidence": "confirmed"
+        },
+        {
+          "name": "MonthlyGoalProgress",
+          "fields": [
+            { "name": "monthKey", "type": "string", "required": true },
+            { "name": "goal", "type": "MonthlyGoal | null", "required": true },
+            { "name": "workedHours", "type": "number", "required": true },
+            { "name": "differenceHours", "type": "number", "required": true },
+            { "name": "status", "type": "'no_goal' | 'pending' | 'achieved' | 'exceeded'", "required": true },
+            { "name": "percentComplete", "type": "number (0-100+)", "required": true }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        { "description": "Month key must match YYYY-MM format", "location": "src/lib/stores/monthlyGoals.svelte.ts:10-13", "confidence": "confirmed" },
+        { "description": "Target hours must be >= 0", "location": "src/lib/stores/monthlyGoals.svelte.ts:58-60", "confidence": "confirmed" },
+        { "description": "Suggested goal = workdays (Mon-Fri) * dailyHours", "location": "src/lib/stores/monthlyGoals.svelte.ts:88-96", "confidence": "confirmed" },
+        { "description": "Skipped months tracked in local UI array, not persisted", "location": "src/routes/+page.svelte:284-295", "confidence": "confirmed" }
+      ],
+      "dependencies": ["time-tracking"],
+      "algorithms": ["progress-calculation", "suggested-goal", "calendar-generation"],
+      "complexity": "medium"
+    },
+    {
+      "name": "user-preferences",
+      "path": "src/lib/stores/preferences.svelte.ts",
+      "purpose": "User configuration: theme, auto clock-in/out, daily target, break, work schedule, randomness",
+      "primary_files": [
+        "src/lib/stores/preferences.svelte.ts",
+        "src/lib/components/PreferencesPage.svelte",
+        "src/lib/components/AutoClockConfig.svelte",
+        "src/lib/components/DailyTargetConfig.svelte",
+        "src/lib/components/WorkScheduleConfig.svelte",
+        "src/lib/components/ThemeSelector.svelte",
+        "src/lib/components/WeekdaySelector.svelte"
+      ],
+      "functions": [
+        { "name": "updateTheme", "file": "src/lib/stores/preferences.svelte.ts", "params": ["theme: 'light' | 'dark' | 'system'"], "returns": "Promise<void>", "confidence": "confirmed" },
+        { "name": "updateWorkStartTime", "file": "src/lib/stores/preferences.svelte.ts", "params": ["time: string"], "returns": "Promise<void>", "confidence": "confirmed" },
+        { "name": "updateWorkEndTime", "file": "src/lib/stores/preferences.svelte.ts", "params": ["time: string"], "returns": "Promise<void>", "confidence": "confirmed" },
+        { "name": "updateRandomnessThreshold", "file": "src/lib/stores/preferences.svelte.ts", "params": ["minutes: number"], "returns": "Promise<void>", "confidence": "confirmed" },
+        { "name": "isValidTimeFormat", "file": "src/lib/services/timeCalculations.ts", "params": ["time: string"], "returns": "boolean", "confidence": "confirmed" },
+        { "name": "compareTime", "file": "src/lib/services/timeCalculations.ts", "params": ["time1: string", "time2: string"], "returns": "-1 | 0 | 1", "confidence": "confirmed" }
+      ],
+      "entities": [
+        {
+          "name": "UserPreferences",
+          "fields": [
+            { "name": "theme", "type": "'light' | 'dark' | 'system'", "required": true },
+            { "name": "autoClockIn", "type": "{ enabled, time, weekdays }", "required": true },
+            { "name": "autoClockOut", "type": "{ enabled, time }", "required": true },
+            { "name": "dailyTargetMinutes", "type": "number", "required": true },
+            { "name": "defaultBreakMinutes", "type": "number", "required": true },
+            { "name": "workStartTime", "type": "string (HH:MM)", "required": true },
+            { "name": "workEndTime", "type": "string (HH:MM)", "required": true },
+            { "name": "randomnessThresholdMinutes", "type": "number (0-60)", "required": true }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        { "description": "Time format must be HH:MM (00:00-23:59)", "location": "src/lib/services/timeCalculations.ts:127", "confidence": "confirmed" },
+        { "description": "Work end time must be after start time", "location": "src/lib/stores/preferences.svelte.ts:72", "confidence": "confirmed" },
+        { "description": "Randomness threshold 0-60 minutes", "location": "src/lib/stores/preferences.svelte.ts:81", "confidence": "confirmed" },
+        { "description": "Loaded preferences merged with defaults for forward-compatibility", "location": "src/lib/stores/preferences.svelte.ts:26", "confidence": "confirmed" }
+      ],
+      "dependencies": [],
+      "algorithms": ["theme-application", "time-validation"],
+      "complexity": "low"
+    },
+    {
+      "name": "beefor-integration",
+      "path": "src/lib/services/beefor + static/content-beefor.js + static/background.js",
+      "purpose": "Auto-fill Beefor timesheet from Clockinho entries or generated random times, plus auto clock-in/out via alarms",
+      "primary_files": [
+        "src/lib/services/beefor/index.ts",
+        "static/content-beefor.js",
+        "static/background.js"
+      ],
+      "functions": [
+        { "name": "checkBeeforPage", "file": "src/lib/services/beefor/index.ts", "params": [], "returns": "Promise<boolean>", "confidence": "confirmed" },
+        { "name": "triggerAutoFillDay", "file": "src/lib/services/beefor/index.ts", "params": ["date: string", "useGeneratedTimes?: boolean"], "returns": "Promise<BeeforFillResult>", "confidence": "confirmed" },
+        { "name": "triggerAutoFillMonth", "file": "src/lib/services/beefor/index.ts", "params": ["year: number", "month: number", "useGeneratedTimes?: boolean"], "returns": "Promise<BeeforFillResult>", "confidence": "confirmed" },
+        { "name": "autoFillDay", "file": "static/content-beefor.js", "params": ["targetDate: string", "useGeneratedTimes?: boolean"], "returns": "Promise<BeeforFillResult>", "confidence": "confirmed" },
+        { "name": "autoFillMonth", "file": "static/content-beefor.js", "params": ["year, month, useGeneratedTimes"], "returns": "Promise<BeeforFillResult>", "confidence": "confirmed" },
+        { "name": "generateWorkTimes", "file": "static/content-beefor.js", "params": ["prefs"], "returns": "{ entrada, saidaAlmoco, voltaAlmoco, saida }", "confidence": "confirmed" },
+        { "name": "checkAutoClose", "file": "static/background.js", "params": [], "returns": "Promise<void>", "confidence": "confirmed" },
+        { "name": "checkAutoClock", "file": "static/background.js", "params": [], "returns": "Promise<void>", "confidence": "confirmed" }
+      ],
+      "entities": [
+        {
+          "name": "BeeforFillResult",
+          "fields": [
+            { "name": "filled", "type": "number", "required": true },
+            { "name": "skipped", "type": "number", "required": true },
+            { "name": "total", "type": "number", "required": true },
+            { "name": "generated", "type": "number", "required": false },
+            { "name": "error", "type": "string", "required": false }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        { "description": "Only complete entries with endTime are sent to Beefor", "location": "static/content-beefor.js:108-111", "confidence": "confirmed" },
+        { "description": "Beefor date format DD/MM/YYYY, Clockinho uses YYYY-MM-DD", "location": "src/lib/services/beefor/index.ts:48", "confidence": "confirmed" },
+        { "description": "DOM interactions require timing delays for Angular Material", "location": "static/content-beefor.js:340-355", "confidence": "confirmed" },
+        { "description": "Input events dispatched: input, change, blur for framework detection", "location": "static/content-beefor.js:162-172", "confidence": "confirmed" },
+        { "description": "Auto clock triggers on exact minute match only", "location": "static/background.js:59,78", "confidence": "confirmed" },
+        { "description": "Entries auto-close after 9 hours", "location": "static/background.js:27-37", "confidence": "confirmed" }
+      ],
+      "dependencies": ["time-tracking", "user-preferences"],
+      "algorithms": ["generate-work-times", "auto-fill-day", "auto-fill-month", "auto-close-9h"],
+      "complexity": "high"
+    },
+    {
+      "name": "data-import-export",
+      "path": "src/lib/services/storage.ts (exportAll, importAll, mergeImport)",
+      "purpose": "JSON export/import with day-level merge semantics",
+      "primary_files": [
+        "src/lib/services/storage.ts",
+        "src/routes/+page.svelte"
+      ],
+      "functions": [
+        { "name": "exportAll", "file": "src/lib/services/storage.ts", "params": [], "returns": "Promise<ExportData>", "confidence": "confirmed" },
+        { "name": "importAll", "file": "src/lib/services/storage.ts", "params": ["importData: ExportData"], "returns": "Promise<void>", "confidence": "confirmed" },
+        { "name": "mergeImport", "file": "src/lib/services/storage.ts", "params": ["importData: ExportData"], "returns": "Promise<{ added, replaced, daysAffected }>", "confidence": "confirmed" }
+      ],
+      "entities": [
+        {
+          "name": "ExportData",
+          "fields": [
+            { "name": "version", "type": "number", "required": true },
+            { "name": "exportedAt", "type": "string (ISO 8601)", "required": true },
+            { "name": "entries", "type": "TimeEntry[]", "required": true }
+          ],
+          "confidence": "confirmed"
+        }
+      ],
+      "business_rules": [
+        { "description": "Import version must match CURRENT_VERSION (1)", "location": "src/lib/services/storage.ts:206-211", "confidence": "confirmed" },
+        { "description": "Merge replaces all entries for imported days, preserves other days", "location": "src/lib/services/storage.ts:238-253", "confidence": "confirmed" },
+        { "description": "Export filename: clockinho-export-YYYY-MM-DD.json", "location": "src/routes/+page.svelte:345", "confidence": "confirmed" }
+      ],
+      "dependencies": ["time-tracking"],
+      "algorithms": ["day-level-merge"],
+      "complexity": "medium"
+    }
+  ]
+}

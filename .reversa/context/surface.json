@@ -1,0 +1,68 @@
+{
+  "generated_at": "2026-05-19T13:45:00Z",
+  "project_root": "/Users/pxzin/Repositories/clockinho",
+  "languages": [
+    { "name": "TypeScript", "extensions": [".ts"], "file_count": 22 },
+    { "name": "Svelte", "extensions": [".svelte"], "file_count": 26 },
+    { "name": "JavaScript", "extensions": [".js"], "file_count": 3 },
+    { "name": "CSS", "extensions": [".css"], "file_count": 1 },
+    { "name": "HTML", "extensions": [".html"], "file_count": 1 }
+  ],
+  "primary_language": "TypeScript",
+  "frameworks": [
+    { "name": "Svelte", "version": "5.0.0", "source": "package.json" },
+    { "name": "SvelteKit", "version": "2.0.0", "source": "package.json" },
+    { "name": "Vite", "version": "6.0.0", "source": "package.json" },
+    { "name": "UnoCSS", "version": "0.65.0", "source": "package.json" },
+    { "name": "date-fns-tz", "version": "3.2.0", "source": "package.json" }
+  ],
+  "package_manager": "pnpm",
+  "entry_points": [
+    { "path": "src/routes/+page.svelte", "type": "app_entry" },
+    { "path": "src/routes/+layout.svelte", "type": "layout" },
+    { "path": "src/routes/+layout.ts", "type": "config" },
+    { "path": "static/manifest.json", "type": "chrome_manifest" },
+    { "path": "static/background.js", "type": "service_worker" },
+    { "path": "static/content-beefor.js", "type": "content_script" }
+  ],
+  "config_files": [
+    "tsconfig.json",
+    "svelte.config.js",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "uno.config.ts",
+    "eslint.config.js",
+    ".prettierrc"
+  ],
+  "ci_cd": [],
+  "docker": {},
+  "database_hints": [],
+  "test_framework": "Vitest",
+  "test_file_count": 5,
+  "modules": [
+    "components",
+    "components/primitives",
+    "services/storage",
+    "services/timeCalculations",
+    "services/beefor",
+    "stores/entries",
+    "stores/monthlyGoals",
+    "stores/preferences",
+    "stores/ui",
+    "types",
+    "utils"
+  ],
+  "total_files": 61,
+  "organization_suggestion": {
+    "granularity": "feature",
+    "rationale": "No dominant structural signal (no top-level domain folders, no centralized routing, no BDD specs). The codebase is organized by technical layer (components, services, stores, types, utils) with features spread across layers.",
+    "signals": [],
+    "features": [
+      "time-tracking",
+      "monthly-goals",
+      "user-preferences",
+      "beefor-integration",
+      "data-import-export"
+    ]
+  }
+}
