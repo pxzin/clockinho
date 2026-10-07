@@ -2,12 +2,25 @@
 
 Gera tempos que parecem registros reais de ponto, evitando padrões robóticos.
 
+## Padrão Atual do Usuário
+
+| Parâmetro | Valor |
+|-----------|-------|
+| Janela de início | 07:30–08:30 (média 08:00) |
+| Saída pro almoço | 13:02–13:22 (sempre até 13:30) |
+| Volta do almoço | 14:33–14:58 (sempre a partir de 14:30) |
+| Duração do almoço | 75–115min |
+| Piso de saída | 17:30 (sem teto) |
+| Extra mensal | 5h a 6h sobre `dias × 8h`, valor quebrado |
+
+A janela 13:30–14:30 está **sempre** dentro da pausa de almoço.
+
 ## Distribuição Gaussiana para Horário de Início
 
 Use Box-Muller para gerar valores normais com:
-- **Média**: horário de início configurado (ex: 09:00)
-- **Desvio padrão**: `randomness / 2` (ex: 15min para randomness de 30min)
-- **Clamp**: ±randomness do horário base
+- **Média**: meio da janela de início (ex: 08:00)
+- **Desvio padrão**: ~16min
+- **Clamp**: limites da janela (07:30–08:30)
 
 ```
 function gaussianRandom(mean, stdDev):
@@ -51,23 +64,39 @@ Para cada dia útil normal:
 4. **Gerar endTime PM**:
    - Calculado pelo balanceamento (veja abaixo)
 
+## Correlação Almoço × Início
+
+Com piso de saída, a jornada mínima de um dia é `pisoSaida - inicio - almoco`. Entrar cedo com almoço curto estoura o target, então o almoço cresce quando a entrada é mais cedo:
+
+```
+almoco = clamp(98 + (480 - inicioMinutos) * 0.45 + uniformRandom(-9, +9), 75, 115)
+```
+
+Ex: entrada 07:40 → almoço ~116→clamp 115min; entrada 08:25 → almoço ~75min.
+
 ## Balanceamento do Total
 
-Após gerar AM e lunch para todos os dias:
+Após gerar início, fim da manhã e almoço de todos os dias:
 
-1. Calcule o `totalGerado` = soma de todas as durações AM
-2. Calcule o `totalRestante` = `totalTarget - totalGerado`
-3. Distribua o `totalRestante` entre os períodos PM de dias normais
-4. Para cada dia normal PM:
-   - `pmBase = totalRestante / numNormalDays`
-   - `pmDuration = pmBase + uniformRandom(-10, +10)`
-5. Ajuste o último dia para que o total feche exatamente
+1. Para cada dia, calcule `jornadaMinima = AM + (pisoSaida - pmStart)`
+2. Verifique que `Σ jornadaMinima ≤ totalTarget`. Se não couber, alongue os almoços ou aumente o total — **nunca** baixe o piso de saída sem perguntar ao usuário
+3. Inicialize `jornada[i] = max(jornadaMinima[i], targetDiario + uniformRandom(-20, +20))`
+4. Enquanto `Σ jornada != totalTarget`, ajuste ±1min em dias sorteados, aceitando só se o dia continuar `>= jornadaMinima` e dentro de `targetDiario ± tolerancia`
+5. `pmEnd = pmStart + (jornada - AM)`, aplicando o anti-redondo e devolvendo os minutos deslocados na folga de outro dia
+
+**Saídas grudadas no piso:** se muitos dias terminarem no mesmo minuto logo acima do piso, o padrão fica artificial. Como `saida = inicio + almoco + jornada`, a correção é alongar os almoços (mais folga acima do piso), não mexer no piso.
 
 ## Anti-Padrão: Sem Horários Redondos
 
 Após calcular cada timestamp, verifique:
-- Se minutos === 0 e segundos === 0: adicione 1-9 minutos aleatórios
-- Timestamps sempre com `:00.000Z` nos segundos (sem sub-minuto), mas minutos nunca :00 em todos os dias
+- Se os minutos forem `:00` **ou** `:30`: desloque 1-4 minutos aleatórios
+- O deslocamento nunca pode jogar o horário fora da janela do usuário: se `m + n` passa do limite superior (ex: início 08:30 numa janela que termina 08:30), desloque para baixo
+- Timestamps sempre com `:00.000Z` nos segundos (sem sub-minuto)
+- **Exceção:** horários reais informados pelo usuário ficam exatos, mesmo redondos (ex: "saí pro almoço às 11h" → `11:00`)
+
+## Dias com Horários Informados pelo Usuário
+
+Quando o usuário relata horários reais de um dia específico (ex: "dia 29 almocei de 11h às 12h27"), fixe esses timestamps e trate o dia como restrição: o início continua sorteado na janela, e a tarde absorve o ajuste para a jornada fechar no target.
 
 ## Formato de ID
 

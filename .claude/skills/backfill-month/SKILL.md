@@ -39,7 +39,9 @@ Pergunte qual mês e ano deseja preencher. Calcule os dias úteis usando `getWor
 
 ### Passo 3: Total de horas
 
-Pergunte o total de horas desejado para o mês. Sugira o default: `dias úteis × 8h`. O usuário pode informar um valor diferente.
+Pergunte o total de horas desejado para o mês. Sugira o default: `dias úteis × 8h` **+ 5h a 6h de horas extra**, com um valor quebrado para parecer orgânico (ex: 21 dias → 173h43, ou seja 5h43 de extra). O usuário pode informar um valor diferente.
+
+Nunca proponha o total redondo de exatamente `dias × 8h`, nem deixe o extra passar de 6h.
 
 ### Passo 4: Horas por dia
 
@@ -47,11 +49,17 @@ Calcule horas/dia = total / dias úteis. Mostre o valor e pergunte se está corr
 
 ### Passo 5: Padrão de trabalho
 
-Pergunte as preferências de horário:
-- **Horário de início** (default: 09:00)
-- **Duração do almoço** (default: 60min)
-- **Horário de saída** (default: 18:00)
-- **Randomness máximo** (default: 30min)
+Pergunte as preferências de horário. Os defaults abaixo são o padrão atual do usuário:
+
+- **Janela de início** (default: 07:30–08:30)
+- **Saída para o almoço** (default: até 13:30 — na prática 13:02–13:22)
+- **Volta do almoço** (default: a partir de 14:30 — na prática 14:33–14:58)
+- **Duração do almoço** (default: 75–115min)
+- **Piso de saída** (default: nunca antes de 17:30; não há teto fixo)
+
+A janela 13:30–14:30 está **sempre** dentro da pausa de almoço: a pausa começa um pouco antes de 13:30 e às vezes termina depois de 14:30.
+
+**Restrição aritmética importante:** com início em 07:30–08:30 e piso de saída às 17:30, a jornada mínima viável de cada dia é `17:30 - início - almoço`. Dias de início cedo exigem almoço mais longo, senão a jornada estoura o target. A correlação recomendada é `almoço = 98 + (480 - inícioEmMinutos) * 0.45 ± 9`, limitada a 75–115min. Verifique que `Σ jornadaMínima ≤ totalTarget` antes de distribuir as horas; se não couber, aumente o total ou alongue os almoços — não baixe o piso de saída sem perguntar.
 
 ### Passo 6: Timezone
 
@@ -72,14 +80,14 @@ Mostre uma tabela-resumo com todos os parâmetros coletados:
 ```
 | Parâmetro          | Valor              |
 |--------------------|--------------------|
-| Mês/Ano           | Março 2026         |
-| Dias úteis        | 22                 |
-| Total target      | 176h (10560 min)   |
-| Horas/dia         | 8h                 |
-| Início            | 09:00              |
-| Almoço            | 60min              |
-| Saída             | 18:00              |
-| Randomness        | ±30min             |
+| Mês/Ano           | Setembro 2026      |
+| Dias úteis        | 21                 |
+| Total target      | 173h43 (10423 min) |
+| Horas/dia         | 8h16               |
+| Janela de início  | 07:30–08:30        |
+| Almoço            | 13:02–13:22 → 14:33–14:58 (75–115min) |
+| Piso de saída     | 17:30              |
+| Extra sobre 8h/dia| 5h43               |
 | Timezone          | UTC-3              |
 | Feriados          | -                  |
 | Faltas            | -                  |
@@ -163,8 +171,10 @@ Quando passar, informe ao usuário que o arquivo está pronto e pode ser importa
 
 ## Regras Importantes
 
-1. **NUNCA gere horários perfeitamente redondos** (ex: 09:00:00 exato). Sempre adicione variação de minutos.
-2. **Sempre gere 2 entries por dia normal** (AM + PM).
-3. **O total de horas deve bater** com o target ± tolerância.
-4. **Use o algoritmo de humanização** para variações realistas.
-5. **Valide sempre** com o harness antes de finalizar.
+1. **NUNCA gere horários perfeitamente redondos** (ex: 09:00:00 exato) — isso vale para minutos `:00` **e** `:30`. Sempre adicione variação de minutos. A única exceção são horários reais informados pelo usuário (ex: "dia 29 saí pro almoço às 11h").
+2. **Respeite as janelas do usuário como limites rígidos.** O ajuste anti-redondo nunca deve empurrar um horário fora da janela (ex: início 08:30 → 08:34 estoura a janela 07:30–08:30; nudge para baixo nesse caso).
+3. **Sempre gere 2 entries por dia normal** (AM + PM).
+4. **O total de horas deve bater** com o target ± tolerância.
+5. **Use o algoritmo de humanização** para variações realistas.
+6. **Nunca deixe as saídas grudadas no piso.** Se muitos dias terminarem no mesmo minuto perto do piso de 17:30, alongue os almoços para dar folga ao balanceamento e redistribua.
+7. **Valide sempre** com o harness antes de finalizar, passando `minLunchMinutes`/`maxLunchMinutes` coerentes com a janela de almoço coletada (defaults 75/115).

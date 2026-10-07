@@ -27,11 +27,15 @@ O harness em `src/lib/services/backfill-harness.ts` executa 15 checks no JSON ge
 ```typescript
 {
   toleranceMinutes: 120,        // ±2h para total
-  dailyToleranceMinutes: 30,    // ±30min por dia
-  minLunchMinutes: 45,          // almoço mínimo
-  maxLunchMinutes: 90           // almoço máximo
+  dailyToleranceMinutes: 45,    // ±45min por dia
+  minLunchMinutes: 75,          // almoço mínimo (padrão atual)
+  maxLunchMinutes: 115          // almoço máximo (padrão atual)
 }
 ```
+
+`dailyTargetMinutes` deve ser `totalTarget / diasÚteis` (ex: 10423 / 21 = 496), não 480 fixo — o mês inclui 5h a 6h de extra.
+
+Os limites de almoço precisam refletir a janela coletada no Passo 5; os valores antigos (45/90) reprovam o padrão atual.
 
 ## Resultado
 
