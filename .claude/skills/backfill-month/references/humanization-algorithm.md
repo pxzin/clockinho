@@ -7,9 +7,9 @@ Gera tempos que parecem registros reais de ponto, evitando padrões robóticos.
 | Parâmetro | Valor |
 |-----------|-------|
 | Janela de início | 07:30–08:30 (média 08:00) |
-| Saída pro almoço | 13:02–13:22 (sempre até 13:30) |
+| Saída pro almoço | 13:02–13:22 (sempre até 13:30), mais cedo nos dias de entrada cedo |
 | Volta do almoço | 14:33–14:58 (sempre a partir de 14:30) |
-| Duração do almoço | 75–115min |
+| Duração do almoço | 75–118min |
 | Piso de saída | 17:30 (sem teto) |
 | Extra mensal | 5h a 6h sobre `dias × 8h`, valor quebrado |
 
@@ -66,13 +66,18 @@ Para cada dia útil normal:
 
 ## Correlação Almoço × Início
 
-Com piso de saída, a jornada mínima de um dia é `pisoSaida - inicio - almoco`. Entrar cedo com almoço curto estoura o target, então o almoço cresce quando a entrada é mais cedo:
+Como `saida = inicio + almoco + jornada`, com a jornada presa ao target, quem entra cedo só consegue sair depois das 17:30 se a pausa for maior. Duas correlações, ambas necessárias:
 
 ```
-almoco = clamp(98 + (480 - inicioMinutos) * 0.45 + uniformRandom(-9, +9), 75, 115)
+almoco = clamp(98 + (480 - inicioMinutos) * 0.7 + uniformRandom(-8, +8), 75, 118)
+fimManha = clamp(13:02 + (inicioMinutos - 07:30) * 0.33 + uniformRandom(-5, +5), 13:02, 13:22)
 ```
 
-Ex: entrada 07:40 → almoço ~116→clamp 115min; entrada 08:25 → almoço ~75min.
+Ex: entrada 07:40 → sai pro almoço ~13:05 e volta ~14:58 (113min); entrada 08:25 → sai ~13:20 e volta ~14:40 (80min).
+
+**A segunda correlação não é cosmética.** Só alongar o almoço não basta: a volta é limitada a 14:58, então um dia de entrada cedo com fim de manhã às 13:20 tem o almoço capado em 98min e a saída cai no piso. Adiantar o fim da manhã é o que libera a pausa longa.
+
+**Sintoma de que faltou isso:** vários dias terminando no mesmo minuto logo acima do piso (ex: 7 de 21 dias às 17:32). Esse é o padrão mais denunciador do arquivo — confira sempre antes de entregar.
 
 ## Balanceamento do Total
 

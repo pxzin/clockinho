@@ -54,12 +54,12 @@ Pergunte as preferências de horário. Os defaults abaixo são o padrão atual d
 - **Janela de início** (default: 07:30–08:30)
 - **Saída para o almoço** (default: até 13:30 — na prática 13:02–13:22)
 - **Volta do almoço** (default: a partir de 14:30 — na prática 14:33–14:58)
-- **Duração do almoço** (default: 75–115min)
+- **Duração do almoço** (default: 75–118min)
 - **Piso de saída** (default: nunca antes de 17:30; não há teto fixo)
 
 A janela 13:30–14:30 está **sempre** dentro da pausa de almoço: a pausa começa um pouco antes de 13:30 e às vezes termina depois de 14:30.
 
-**Restrição aritmética importante:** com início em 07:30–08:30 e piso de saída às 17:30, a jornada mínima viável de cada dia é `17:30 - início - almoço`. Dias de início cedo exigem almoço mais longo, senão a jornada estoura o target. A correlação recomendada é `almoço = 98 + (480 - inícioEmMinutos) * 0.45 ± 9`, limitada a 75–115min. Verifique que `Σ jornadaMínima ≤ totalTarget` antes de distribuir as horas; se não couber, aumente o total ou alongue os almoços — não baixe o piso de saída sem perguntar.
+**Restrição aritmética importante:** com início em 07:30–08:30 e piso de saída às 17:30, a jornada mínima viável de cada dia é `17:30 - início - almoço`. Dias de início cedo exigem almoço mais longo, senão a jornada estoura o target. As correlações recomendadas são `almoço = 98 + (480 - inícioEmMinutos) * 0.7 ± 8` (limitado a 75–118min) **e** `fimDaManhã = 13:02 + (início - 07:30) * 0.33 ± 5` — quem entra cedo também sai pro almoço mais cedo, senão a volta bate no limite de 14:58, o almoço fica curto e a saída desaba no piso das 17:30. Verifique que `Σ jornadaMínima ≤ totalTarget` antes de distribuir as horas; se não couber, aumente o total ou alongue os almoços — não baixe o piso de saída sem perguntar.
 
 ### Passo 6: Timezone
 
@@ -85,7 +85,7 @@ Mostre uma tabela-resumo com todos os parâmetros coletados:
 | Total target      | 173h43 (10423 min) |
 | Horas/dia         | 8h16               |
 | Janela de início  | 07:30–08:30        |
-| Almoço            | 13:02–13:22 → 14:33–14:58 (75–115min) |
+| Almoço            | 13:02–13:22 → 14:33–14:58 (75–118min) |
 | Piso de saída     | 17:30              |
 | Extra sobre 8h/dia| 5h43               |
 | Timezone          | UTC-3              |
